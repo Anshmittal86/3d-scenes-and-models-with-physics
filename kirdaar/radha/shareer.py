@@ -26,8 +26,8 @@ def ellipsoid(P, c, r):                              # good-enough ellipsoid dis
     k1 = np.linalg.norm(q / np.array(r, np.float32), axis=-1); return k0 * (k0 - 1) / np.maximum(k1, 1e-6)
 
 def torso(P):                                        # elliptic cross sections stacked from hip to neck, radii interpolated along z
-    z = P[..., 2]; zs = [J['crotch'] - 1, J['hip'] - 5, J['hip'], J['waist'], J['underbust'], J['bust'], J['shoulder'] - 1.5, J['neck0'] + 1]
-    rx = [8.0, 14.2, 14.6, 11.2, 12.2, 13.0, 13.5, 6.0]; ry = [6.5, 9.8, 10.2, 8.0, 8.6, 8.8, 7.2, 5.0]; cy = [.8, 1.2, 1.2, .3, 0, -.2, .6, .5]
+    z = P[..., 2]; zs = [J['crotch'] - 1, J['hip'] - 5, J['hip'] - 2, J['waist'], J['underbust'], J['bust'], J['shoulder'] - 1.5, J['neck0'] + 1]
+    rx = [8.0, 14.4, 14.4, 11.2, 12.2, 13.0, 13.5, 6.0]; ry = [6.5, 9.8, 10.2, 8.0, 8.6, 8.8, 7.2, 5.0]; cy = [.8, 1.2, 1.2, .3, 0, -.2, .6, .5]
     X = np.interp(z, zs, rx); Y = np.interp(z, zs, ry); C = np.interp(z, zs, cy)
     e = np.sqrt((P[..., 0] / X) ** 2 + ((P[..., 1] - C) / Y) ** 2); d = (e - 1) * np.minimum(X, Y)
     return np.maximum(d, np.maximum(zs[0] - z, z - zs[-1]))     # capped at both ends; the smooth union rounds the caps
@@ -43,10 +43,10 @@ def body(P):
         arm = smin(capsule(P, sh, el, 4.3, 3.3), capsule(P, el, wr, 3.3, 2.35), 1.5)              # upper arm + forearm
         arm = smin(arm, ellipsoid(P, (s * 25.0, -.6, (J['wrist'] + J['finger']) / 2 + .8), (1.5, 4.1, 7.4)), 1.2)  # hand, palm to leg
         d = smin(d, arm, 2.5)                    # the arm joins the body at the shoulder only: forearm and hand stay clear of the hip
-        hp = (s * 8.3, .8, J['crotch'] + 8); kn = (s * 7.4, .2, J['knee']); an = (s * 6.6, 1.6, J['ankle'])
-        d = smin(d, capsule(P, hp, kn, 8.0, 4.8), 5)                                            # thigh
+        hp = (s * 8.4, .8, J['crotch'] + 7); kn = (s * 7.4, .2, J['knee']); an = (s * 6.6, 1.6, J['ankle'])
+        d = smin(d, capsule(P, hp, kn, 8.0, 4.8), 4)                                            # thigh
         d = smin(d, capsule(P, kn, an, 4.6, 2.6), 1.5)                                          # shin
-        d = smin(d, ellipsoid(P, (s * 6.6, -.2, J['knee'] - 9), (4.6, 4.6, 8)), 2)              # calf
+        d = smin(d, ellipsoid(P, (s * 6.7, 1.4, J['knee'] - 10), (4.0, 4.2, 8)), 2.5)            # calf (behind the shin bone)
         d = smin(d, ellipsoid(P, (s * 7.0, -5.2, 3.0), (3.9, 11.0, 3.2)), 2)                    # foot
         d = smin(d, ellipsoid(P, (s * 6.5, 3.6, 4.0), (2.6, 3.0, 3.6)), 1.5)                    # heel
     d = smin(d, capsule(P, (0, .6, J['neck0'] - 2), (0, .2, J['chin'] + 1), 4.3, 4.0), 2.5)    # neck

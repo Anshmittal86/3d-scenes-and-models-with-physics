@@ -23,6 +23,7 @@ Chanchal aur khush, swabhimaani (naraz ho to muh pher le, haath baandh le), sakh
 python shareer.py      # naap se putla (mesh) -> out/shareer.npz, 1 s
 python dekho.py 48     # Blender: saamne/bagal/teen-chauthai render + design sheet par milaan -> out/milan.jpg
 python chalao.py 66 24 720   # dhaancha + chaal: putla chalta hua -> out/chaal.mp4 (7 min, 2 core)
+python jaanch.py b           # jaanch: saamne/bagal/teen-chauthai har 3ra frame + dono jaanghon ki doori -> out/jaanch_b.jpg
 ```
 (`bpy` wala python chahiye: `pip install bpy scikit-image opencv-python`)
 
@@ -35,3 +36,10 @@ python chalao.py 66 24 720   # dhaancha + chaal: putla chalta hua -> out/chaal.m
 - Phir ye vazan shareer ki satah par failaaya jaata hai: jod par dono taraf ka vazan barabar milta hai, kuch nahi phatta,
   aur jo hisse sirf chhoo rahe hain (jangh se jangh, haath se kulha) unka vazan aapas mein nahi milta.
 - Chaal (`chaal()`): jangh, ghutne, panje, baanhein ulti disha mein, kamar ka ghoomna aur jhukna, upar-neeche uchhalna.
+
+## Jaangh ki jaanch (seekha hua)
+- Jangh ka upar ka hissa kamar ki haddi ko diya tha, isliye jaangh beech se kele jaisi mudti thi: ab jangh kulhe ke jod se hi uski hai.
+- Vazan bahut door tak failaane se haddi rabar jaisi mudti hai: failaav 60 kadam (lagbhag 3 cm) rakha.
+- Jaanghein upar zyada judi hon to chalte waqt beech mein jhilli ban jaati hai: sirf crotch par milti hain.
+- Pindli (calf) haddi ke peeche: aage rakhne se ghutne ke neeche gaanth dikhti hai.
+- Har badlaav ke baad `jaanch.py`: dono jaanghon ki kam se kam doori 0 se upar rahe (ek doosre mein na ghusein).

@@ -27,8 +27,8 @@ NAMES = list(B); IDX = {n: i for i, n in enumerate(NAMES)}
 # segments used only for skin weights, where they must differ from pivot->end: the spine runs on without gaps, and a thigh
 # starts at the crotch so the hip flesh above it moves with the pelvis instead of swinging with the leg
 WSEG = {'kamar': ((0, 1.0, 74), (0, 1.0, 95)), 'pet': ((0, .8, 95), (0, .2, 113))}
-for s_, n_ in ((1, 'b'), (-1, 'd')): WSEG['jangh_' + n_] = ((s_ * 7.8, .6, 70), (s_ * 7.4, .2, 44))
-RAD = {'kamar': 11, 'pet': 9, 'seena': 10, 'gardan': 4, 'sir': 8}          # thick bones: measure from their surface, not their axis
+for s_, n_ in ((1, 'b'), (-1, 'd')): WSEG['jangh_' + n_] = ((s_ * 8.4, .8, 84), (s_ * 7.4, .2, 44))
+RAD = {'kamar': 11, 'pet': 9, 'seena': 10, 'gardan': 4, 'sir': 8, 'jangh_b': 6, 'jangh_d': 6}          # thick bones: measure from their surface, not their axis
 BLEND = {'pet': 6, 'seena': 6, 'gardan': 4, 'sir': 3, 'kandha_b': 4, 'kandha_d': 4, 'baanh_b': 5, 'baanh_d': 5, 'kohni_b': 3, 'kohni_d': 3,
          'haath_b': 2, 'haath_d': 2, 'jangh_b': 7, 'jangh_d': 7, 'ghutna_b': 4, 'ghutna_d': 4, 'panja_b': 3, 'panja_d': 3}   # cm over which a joint blends (keyed by the child bone)
 
@@ -42,13 +42,13 @@ def rot(ax, deg):
             'z': np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])}[ax]
 
 class Dhaancha:
-    def __init__(self, v, f, spread=140):
+    def __init__(self, v, f, spread=60):
         """Each vertex starts fully on its nearest bone (measured from thick bones' surfaces). The weights are then diffused over
         the mesh surface, so every joint blends over a few centimetres and both sides of a joint always agree: nothing tears,
         and flesh that only touches across a gap (thigh against thigh, hand against hip) never shares a bone."""
         import scipy.sparse as sp
         self.v = v.astype(np.float64); n = len(v); D = np.empty((n, len(NAMES)))
-        for i, k in enumerate(NAMES): a, b = WSEG.get(k, (B[k][1], B[k][2])); D[:, i] = seg_dist(v, a, b)[0] - RAD.get(k, 0) + (3 if k.startswith('jangh') else 0)
+        for i, k in enumerate(NAMES): a, b = WSEG.get(k, (B[k][1], B[k][2])); D[:, i] = seg_dist(v, a, b)[0] - RAD.get(k, 0)
         W = np.zeros((n, len(NAMES))); W[np.arange(n), D.argmin(1)] = 1
         e = np.r_[f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]; A = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)).tocsr()
         A = A + A.T; A.data[:] = 1; A = sp.diags(1 / np.asarray(A.sum(1)).ravel()) @ A

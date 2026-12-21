@@ -28,7 +28,7 @@ co.location = (-330, -440, 120); tgt = bpy.data.objects.new('t', None); tgt.loca
 c = co.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
 sc.render.resolution_x = sc.render.resolution_y = RES
 os.makedirs(OUT + '/chaal', exist_ok=True)
-for i in ([9, 26] if N == 2 else range(N)):
+for i in ([6, 24] if N == 2 else range(N)):
     A, root = chaal(i / 30); V = D.pose(A, root); V[:, 2] -= min(0, V[:, 2].min())      # keep the lowest point on the floor
     me.vertices.foreach_set('co', V.ravel()); me.update()
     sc.render.filepath = f'{OUT}/chaal/{i:04d}.png'; bpy.ops.render.render(write_still=True)
