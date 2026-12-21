@@ -1,0 +1,15 @@
+# renders, caches, heavy outputs: these go to GitHub Releases, not the repo
+*.mp4
+*.wav
+*.mp3
+*.exr
+*.so
+__pycache__/
+node_modules/
+out/
+fr/
+seq/
+chhap/
+set_*/
+!engine/kaagaz/set_*.py
+.env*

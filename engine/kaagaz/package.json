@@ -1,0 +1,20 @@
+{
+ "name": "kaagaz",
+ "private": true,
+ "dependencies": {
+  "@fontsource/amita": "^5.3.1",
+  "@fontsource/baloo-2": "^5.3.1",
+  "@fontsource/hind": "^5.3.1",
+  "@fontsource/kalam": "^5.3.1",
+  "@fontsource/khand": "^5.3.1",
+  "@fontsource/modak": "^5.3.1",
+  "@fontsource/mukta": "^5.3.1",
+  "@fontsource/noto-serif-devanagari": "^5.3.1",
+  "@fontsource/rajdhani": "^5.3.1",
+  "@fontsource/rozha-one": "^5.3.1",
+  "@fontsource/special-elite": "^5.3.1",
+  "@fontsource/teko": "^5.3.1",
+  "@fontsource/tiro-devanagari-hindi": "^5.3.1",
+  "@fontsource/yatra-one": "^5.3.1"
+ }
+}

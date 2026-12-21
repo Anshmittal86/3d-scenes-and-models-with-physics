@@ -1,0 +1,1047 @@
+{
+ "modelName": "Radha",
+ "version": 1,
+ "canvas": [
+  2048,
+  2731
+ ],
+ "landmarks": {
+  "headCenter": [
+   1024,
+   540
+  ],
+  "headRadius": [
+   215,
+   285
+  ],
+  "neckPivot": [
+   1024,
+   790
+  ],
+  "eyeR": [
+   920.5,
+   526.0
+  ],
+  "eyeL": [
+   1127.0,
+   526.0
+  ],
+  "lidMeetY": 527.2,
+  "mouth": [
+   1025.0,
+   681.8
+  ],
+  "shoulderR": [
+   651.8,
+   1030.8
+  ],
+  "shoulderL": [
+   1396.2,
+   1030.8
+  ],
+  "elbowR": [
+   564.2,
+   1709.8
+  ],
+  "wristR": [
+   421.0,
+   2261.6
+  ],
+  "chestTop": 892.6,
+  "chestBottom": 1291.4,
+  "hipPivot": [
+   1024,
+   2250
+  ],
+  "waist": 1650
+ },
+ "physics": {
+  "hairBack": {
+   "f": 0.9,
+   "z": 0.26,
+   "gain": 0.7,
+   "grav": 0.85,
+   "max": 0.1
+  },
+  "side": {
+   "f": 1.1,
+   "z": 0.2,
+   "gain": 1.2,
+   "grav": 0.85,
+   "max": 0.13
+  },
+  "bangs": {
+   "f": 1.9,
+   "z": 0.36,
+   "gain": 0.6,
+   "grav": 0.25,
+   "max": 0.06
+  },
+  "ahoge": {
+   "f": 3.0,
+   "z": 0.11,
+   "gain": 1.2,
+   "grav": 0.0,
+   "max": 0.4
+  },
+  "veil": {
+   "f": 0.6,
+   "z": 0.3,
+   "gain": 0.5,
+   "grav": 0.95,
+   "max": 0.12
+  },
+  "long": {
+   "f": 1.0,
+   "z": 0.22,
+   "gain": 0.6,
+   "grav": 0.5,
+   "max": 0.05
+  },
+  "earring": {
+   "f": 2.0,
+   "z": 0.1,
+   "gain": 2.2,
+   "grav": 0.95,
+   "max": 0.4
+  },
+  "tikka": {
+   "f": 2.4,
+   "z": 0.2,
+   "gain": 0.7,
+   "grav": 0.8,
+   "max": 0.22
+  },
+  "pendant": {
+   "f": 1.5,
+   "z": 0.16,
+   "gain": 1.0,
+   "grav": 0.9,
+   "max": 0.45
+  }
+ },
+ "parts": [
+  {
+   "id": "veil_back",
+   "src": "parts/veil_back.png",
+   "group": "head",
+   "depth": -0.75,
+   "mesh": [
+    24,
+    40
+   ],
+   "phys": "veil",
+   "alpha": 1,
+   "flow": [
+    700,
+    2731,
+    26
+   ],
+   "bounds": [
+    129,
+    102,
+    1774,
+    2629
+   ],
+   "depthRamp": [
+    350.2,
+    505.8
+   ],
+   "bend": [
+    540.0,
+    2717.7
+   ],
+   "bendPivot": [
+    1024.5,
+    540.0
+   ]
+  },
+  {
+   "id": "rear_hair",
+   "src": "parts/rear_hair.png",
+   "group": "head",
+   "depth": -0.55,
+   "mesh": [
+    18,
+    30
+   ],
+   "phys": "hairBack",
+   "flow": [
+    900,
+    1930,
+    13
+   ],
+   "bounds": [
+    588,
+    112,
+    871,
+    1818
+   ],
+   "depthRamp": [
+    350.2,
+    505.8
+   ],
+   "bend": [
+    574.2,
+    1916.7
+   ],
+   "bendPivot": [
+    1023.5,
+    574.2
+   ]
+  },
+  {
+   "id": "arm_L",
+   "src": "parts/arm_L.png",
+   "group": "armL",
+   "depth": 0,
+   "mesh": [
+    5,
+    24
+   ],
+   "role": "arm",
+   "bounds": [
+    1274,
+    917,
+    454,
+    1690
+   ],
+   "pivot": [
+    1396.2,
+    1030.8
+   ]
+  },
+  {
+   "id": "body",
+   "src": "parts/body.png",
+   "group": "body",
+   "depth": 0,
+   "mesh": [
+    10,
+    20
+   ],
+   "bounds": [
+    408,
+    683,
+    1239,
+    2048
+   ]
+  },
+  {
+   "id": "hand_R_relaxed",
+   "src": "parts/hand_R_relaxed.png",
+   "group": "armR",
+   "depth": 0,
+   "mesh": [
+    4,
+    6
+   ],
+   "role": "hand",
+   "hand": 0,
+   "bounds": [
+    322,
+    2177,
+    167,
+    430
+   ],
+   "pivot": [
+    651.8,
+    1030.8
+   ]
+  },
+  {
+   "id": "hand_R_open",
+   "src": "parts/hand_R_open.png",
+   "group": "armR",
+   "depth": 0,
+   "mesh": [
+    4,
+    6
+   ],
+   "role": "hand",
+   "hand": 1,
+   "bounds": [
+    223,
+    2224,
+    278,
+    416
+   ],
+   "pivot": [
+    651.8,
+    1030.8
+   ]
+  },
+  {
+   "id": "hand_R_point",
+   "src": "parts/hand_R_point.png",
+   "group": "armR",
+   "depth": 0,
+   "mesh": [
+    4,
+    6
+   ],
+   "role": "hand",
+   "hand": 2,
+   "bounds": [
+    312,
+    2224,
+    175,
+    409
+   ],
+   "pivot": [
+    651.8,
+    1030.8
+   ]
+  },
+  {
+   "id": "arm_R_fore",
+   "src": "parts/arm_R_fore.png",
+   "group": "armR",
+   "depth": 0,
+   "mesh": [
+    4,
+    10
+   ],
+   "role": "armFore",
+   "bounds": [
+    334,
+    1625,
+    326,
+    660
+   ],
+   "pivot": [
+    651.8,
+    1030.8
+   ]
+  },
+  {
+   "id": "arm_R_upper",
+   "src": "parts/arm_R_upper.png",
+   "group": "armR",
+   "depth": 0,
+   "mesh": [
+    5,
+    14
+   ],
+   "role": "armUpper",
+   "bounds": [
+    469,
+    917,
+    306,
+    888
+   ],
+   "pivot": [
+    651.8,
+    1030.8
+   ]
+  },
+  {
+   "id": "arm_R_fore_front",
+   "src": "parts/arm_R_fore_front.png",
+   "group": "armR",
+   "depth": 0,
+   "mesh": [
+    10,
+    30
+   ],
+   "role": "armFore",
+   "bent": true,
+   "bounds": [
+    334,
+    1609,
+    327,
+    676
+   ],
+   "pivot": [
+    651.8,
+    1030.8
+   ]
+  },
+  {
+   "id": "ear_R",
+   "src": "parts/ear_R.png",
+   "group": "head",
+   "depth": -0.6,
+   "mesh": [
+    3,
+    4
+   ],
+   "bounds": [
+    776,
+    493,
+    85,
+    150
+   ]
+  },
+  {
+   "id": "ear_L",
+   "src": "parts/ear_L.png",
+   "group": "head",
+   "depth": -0.6,
+   "mesh": [
+    3,
+    4
+   ],
+   "bounds": [
+    1187,
+    493,
+    86,
+    150
+   ]
+  },
+  {
+   "id": "face_base",
+   "src": "parts/face_base.png",
+   "group": "head",
+   "depth": 0.35,
+   "mesh": [
+    12,
+    14
+   ],
+   "bounds": [
+    769,
+    237,
+    510,
+    563
+   ]
+  },
+  {
+   "id": "eye_white_R",
+   "src": "parts/eye_white_R.png",
+   "group": "head",
+   "depth": 0.85,
+   "mesh": [
+    6,
+    6
+   ],
+   "role": "eyeWhite",
+   "mask": "R",
+   "bounds": [
+    866,
+    491,
+    110,
+    70
+   ]
+  },
+  {
+   "id": "iris_R",
+   "src": "parts/iris_R.png",
+   "group": "head",
+   "depth": 0.85,
+   "mesh": [
+    4,
+    4
+   ],
+   "role": "iris",
+   "clip": "R",
+   "bounds": [
+    888,
+    485,
+    72,
+    74
+   ]
+  },
+  {
+   "id": "highlight_R",
+   "src": "parts/highlight_R.png",
+   "group": "head",
+   "depth": 0.88,
+   "mesh": [
+    3,
+    3
+   ],
+   "role": "highlight",
+   "clip": "R",
+   "bounds": [
+    899,
+    500,
+    27,
+    27
+   ]
+  },
+  {
+   "id": "eye_star_R",
+   "src": "parts/eye_star_R.png",
+   "group": "head",
+   "depth": 0.88,
+   "mesh": [
+    3,
+    3
+   ],
+   "role": "star",
+   "clip": "R",
+   "bounds": [
+    894,
+    494,
+    54,
+    57
+   ]
+  },
+  {
+   "id": "lash_lower_R",
+   "src": "parts/lash_lower_R.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    6,
+    3
+   ],
+   "role": "lashLower",
+   "bounds": [
+    867,
+    532,
+    89,
+    33
+   ]
+  },
+  {
+   "id": "lash_upper_R",
+   "src": "parts/lash_upper_R.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    8,
+    5
+   ],
+   "role": "lashUpper",
+   "bounds": [
+    837,
+    473,
+    143,
+    73
+   ]
+  },
+  {
+   "id": "eye_closed_R",
+   "src": "parts/eye_closed_R.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    6,
+    3
+   ],
+   "role": "eyeClosed",
+   "bounds": [
+    836,
+    505,
+    144,
+    57
+   ]
+  },
+  {
+   "id": "eye_smile_R",
+   "src": "parts/eye_smile_R.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    6,
+    3
+   ],
+   "role": "eyeSmile",
+   "bounds": [
+    838,
+    479,
+    143,
+    70
+   ]
+  },
+  {
+   "id": "eye_white_L",
+   "src": "parts/eye_white_L.png",
+   "group": "head",
+   "depth": 0.85,
+   "mesh": [
+    6,
+    6
+   ],
+   "role": "eyeWhite",
+   "mask": "G",
+   "bounds": [
+    1072,
+    491,
+    110,
+    70
+   ]
+  },
+  {
+   "id": "iris_L",
+   "src": "parts/iris_L.png",
+   "group": "head",
+   "depth": 0.85,
+   "mesh": [
+    4,
+    4
+   ],
+   "role": "iris",
+   "clip": "G",
+   "bounds": [
+    1088,
+    485,
+    71,
+    74
+   ]
+  },
+  {
+   "id": "highlight_L",
+   "src": "parts/highlight_L.png",
+   "group": "head",
+   "depth": 0.88,
+   "mesh": [
+    3,
+    3
+   ],
+   "role": "highlight",
+   "clip": "G",
+   "bounds": [
+    1099,
+    502,
+    27,
+    27
+   ]
+  },
+  {
+   "id": "eye_star_L",
+   "src": "parts/eye_star_L.png",
+   "group": "head",
+   "depth": 0.88,
+   "mesh": [
+    3,
+    3
+   ],
+   "role": "star",
+   "clip": "G",
+   "bounds": [
+    1094,
+    496,
+    54,
+    57
+   ]
+  },
+  {
+   "id": "lash_lower_L",
+   "src": "parts/lash_lower_L.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    6,
+    3
+   ],
+   "role": "lashLower",
+   "bounds": [
+    1094,
+    532,
+    87,
+    32
+   ]
+  },
+  {
+   "id": "lash_upper_L",
+   "src": "parts/lash_upper_L.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    8,
+    5
+   ],
+   "role": "lashUpper",
+   "bounds": [
+    1068,
+    474,
+    143,
+    72
+   ]
+  },
+  {
+   "id": "eye_closed_L",
+   "src": "parts/eye_closed_L.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    6,
+    3
+   ],
+   "role": "eyeClosed",
+   "bounds": [
+    1067,
+    505,
+    145,
+    57
+   ]
+  },
+  {
+   "id": "eye_smile_L",
+   "src": "parts/eye_smile_L.png",
+   "group": "head",
+   "depth": 0.86,
+   "mesh": [
+    6,
+    3
+   ],
+   "role": "eyeSmile",
+   "bounds": [
+    1066,
+    479,
+    144,
+    70
+   ]
+  },
+  {
+   "id": "bindi",
+   "src": "parts/bindi.png",
+   "group": "head",
+   "depth": 0.7,
+   "mesh": [
+    2,
+    2
+   ],
+   "bounds": [
+    1008,
+    432,
+    33,
+    34
+   ]
+  },
+  {
+   "id": "nose",
+   "src": "parts/nose.png",
+   "group": "head",
+   "depth": 0.95,
+   "mesh": [
+    2,
+    2
+   ],
+   "bounds": [
+    995,
+    596,
+    61,
+    59
+   ]
+  },
+  {
+   "id": "mouth_cavity",
+   "src": "parts/mouth_cavity.png",
+   "group": "head",
+   "depth": 0.95,
+   "mesh": [
+    22,
+    40
+   ],
+   "role": "mouthCavity",
+   "mask": "B",
+   "lips": [
+    1023.5,
+    683,
+    50,
+    9,
+    32
+   ],
+   "bounds": [
+    954,
+    653,
+    142,
+    111
+   ]
+  },
+  {
+   "id": "mouth_closed",
+   "src": "parts/mouth_closed.png",
+   "group": "head",
+   "depth": 0.95,
+   "mesh": [
+    8,
+    2
+   ],
+   "role": "mouthClosed",
+   "bounds": [
+    954,
+    661,
+    142,
+    71
+   ]
+  },
+  {
+   "id": "brow_R",
+   "src": "parts/brow_R.png",
+   "group": "head",
+   "depth": 0.9,
+   "mesh": [
+    6,
+    2
+   ],
+   "role": "brow",
+   "bounds": [
+    839,
+    436,
+    155,
+    47
+   ]
+  },
+  {
+   "id": "brow_L",
+   "src": "parts/brow_L.png",
+   "group": "head",
+   "depth": 0.9,
+   "mesh": [
+    6,
+    2
+   ],
+   "role": "brow",
+   "bounds": [
+    1054,
+    436,
+    154,
+    47
+   ]
+  },
+  {
+   "id": "side_hair_R",
+   "src": "parts/side_hair_R.png",
+   "group": "head",
+   "depth": 0.5,
+   "mesh": [
+    8,
+    34
+   ],
+   "phys": "side",
+   "flow": [
+    760,
+    1620,
+    11
+   ],
+   "bounds": [
+    650,
+    621,
+    285,
+    990
+   ],
+   "depthRamp": [
+    350.2,
+    505.8
+   ],
+   "bend": [
+    426.0,
+    1597.7
+   ],
+   "bendPivot": [
+    811.5,
+    426.0
+   ]
+  },
+  {
+   "id": "side_hair_L",
+   "src": "parts/side_hair_L.png",
+   "group": "head",
+   "depth": 0.5,
+   "mesh": [
+    8,
+    30
+   ],
+   "phys": "side",
+   "flow": [
+    760,
+    1420,
+    11
+   ],
+   "bounds": [
+    1116,
+    621,
+    267,
+    786
+   ],
+   "depthRamp": [
+    350.2,
+    505.8
+   ],
+   "bend": [
+    426.0,
+    1393.7
+   ],
+   "bendPivot": [
+    1240.0,
+    426.0
+   ]
+  },
+  {
+   "id": "bangs",
+   "src": "parts/bangs.png",
+   "group": "head",
+   "depth": 0.62,
+   "mesh": [
+    14,
+    12
+   ],
+   "phys": "bangs",
+   "bounds": [
+    739,
+    142,
+    569,
+    567
+   ],
+   "depthRamp": [
+    350.2,
+    505.8
+   ],
+   "bend": [
+    369.0,
+    695.7
+   ],
+   "bendPivot": [
+    1023.0,
+    369.0
+   ]
+  },
+  {
+   "id": "brow_R_over",
+   "src": "parts/brow_R.png",
+   "group": "head",
+   "depth": 0.9,
+   "mesh": [
+    6,
+    2
+   ],
+   "role": "brow",
+   "alpha": 0.75,
+   "bounds": [
+    839,
+    436,
+    155,
+    47
+   ]
+  },
+  {
+   "id": "brow_L_over",
+   "src": "parts/brow_L.png",
+   "group": "head",
+   "depth": 0.9,
+   "mesh": [
+    6,
+    2
+   ],
+   "role": "brow",
+   "alpha": 0.75,
+   "bounds": [
+    1054,
+    436,
+    154,
+    47
+   ]
+  },
+  {
+   "id": "earring_R",
+   "src": "parts/earring_R.png",
+   "group": "head",
+   "depth": 0.1,
+   "mesh": [
+    3,
+    6
+   ],
+   "role": "pendant",
+   "phys": "earring",
+   "bounds": [
+    793,
+    603,
+    92,
+    207
+   ],
+   "bendPivot": [
+    839.0,
+    632.4
+   ]
+  },
+  {
+   "id": "earring_L",
+   "src": "parts/earring_L.png",
+   "group": "head",
+   "depth": 0.1,
+   "mesh": [
+    3,
+    6
+   ],
+   "role": "pendant",
+   "phys": "earring",
+   "bounds": [
+    1167,
+    603,
+    92,
+    207
+   ],
+   "bendPivot": [
+    1213.0,
+    632.4
+   ]
+  },
+  {
+   "id": "veil_top",
+   "src": "parts/veil_top.png",
+   "group": "head",
+   "depth": 0.55,
+   "mesh": [
+    24,
+    40
+   ],
+   "follow": "veil_back",
+   "flow": [
+    700,
+    2731,
+    26
+   ],
+   "bounds": [
+    499,
+    102,
+    1047,
+    1010
+   ],
+   "depthRamp": [
+    350.2,
+    505.8
+   ],
+   "bend": [
+    540.0,
+    2717.7
+   ],
+   "bendPivot": [
+    1024.5,
+    540.0
+   ],
+   "phys": "veil"
+  },
+  {
+   "id": "headband",
+   "src": "parts/headband.png",
+   "group": "head",
+   "depth": 0.62,
+   "mesh": [
+    12,
+    4
+   ],
+   "bounds": [
+    744,
+    147,
+    559,
+    346
+   ]
+  },
+  {
+   "id": "maang_tikka",
+   "src": "parts/maang_tikka.png",
+   "group": "head",
+   "depth": 0.72,
+   "mesh": [
+    3,
+    6
+   ],
+   "role": "pendant",
+   "phys": "tikka",
+   "bounds": [
+    968,
+    174,
+    116,
+    253
+   ],
+   "bendPivot": [
+    1026.0,
+    208.9
+   ]
+  }
+ ]
+}

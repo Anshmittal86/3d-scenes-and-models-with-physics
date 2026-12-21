@@ -1,0 +1,22 @@
+# Radha (3D, realistic look) — kaam chal raha hai
+
+Radha ka 3D kirdaar, poora code se: shareer, haddiyon ka dhaancha, chaal, kapdon aur baalon ki physics, chehre ke bhaav.
+Blender sirf roshni aur render ke liye, wo bhi Python code se.
+
+## Design (`ref/`)
+Gemini (Nano Banana) se bani tasveerein. Ye sirf naksha hain, film mein nahi jaati.
+
+| File | Kaam |
+|---|---|
+| `1_design.jpg` | final roop: baingani zari lehenga, sunehri-gulaabi jhini odhni, maang-tikka, jhumke, haar, khule lahariyedaar baal |
+| `2_turnaround.jpg` | saamne, bagal, peeche: shareer ka naap (teeno ek naap ke) |
+| `3_chehra.jpg` | chehra saamne aur bagal se |
+| `4_bhaav.jpg` | hansi, sharm, naraz (maan), udaas, hairaan, bolte hue |
+| `5_kapde.jpg` | lehenga ka gol ghera, choli, odhni, gehne: kapdon ka asli kaat |
+| `0_gaon_roop.jpg` | doosra pehnaava: gaon ka sada roop (lal ghagra, peeli choli, hari odhni, matki) |
+
+## Swabhaav
+Chanchal aur khush, swabhimaani (naraz ho to muh pher le, haath baandh le), sakhiyon ki mukhiya, judaai mein chup aur door dekhti.
+
+## Steps
+1. shareer + dhaancha  2. chehra + baal  3. kapde + physics  4. chaal  5. bhaav + honth  6. library mein jodna
