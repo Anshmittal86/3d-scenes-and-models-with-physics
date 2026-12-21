@@ -6,7 +6,7 @@
 #include <stdlib.h>
 typedef double D; typedef float f;
 #define DOT(a,b) ((a)[0]*(b)[0]+(a)[1]*(b)[1]+(a)[2]*(b)[2])
-typedef struct{int n,nd,nb,nt,nm,ncy,nst,ng; D*x,*v,*im,*m; int*di;D*dL,*dc,*dS;unsigned char*da; int*bi;D*bk,*bh,*b0,*by; int*ti;D*ta,*tp; D*G,*anc,*gh,*dmg;unsigned char*gl;D*eg; D*modes; D*gust; D gt0,gdt; D wall,ground; D*off; D*cyl; int*st; D mu,c,dirx,diry,rho,trav; D*fpin;} W;
+typedef struct{int n,nd,nb,nt,nm,ncy,nst,ng; D*x,*v,*im,*m; int*di;D*dL,*dc,*dS;unsigned char*da; int*bi;D*bk,*bh,*b0,*by; int*ti;D*ta,*tp; D*G,*anc,*gh,*dmg;unsigned char*gl;D*eg; D*modes; D*gust; D gt0,gdt; D wall,ground; D*off; D*cyl; int*st; D mu,c,dirx,diry,rho,trav; D*fpin; int nsp; int*sp; D*spd; D*cps;} W;
 static D gustat(W*w,D t){D u=(t-w->gt0)/w->gdt;if(u<0)u=0;if(u>w->ng-1.001)u=w->ng-1.001;int i=u;u-=i;return w->gust[i]*(1-u)+w->gust[i+1]*u;}
 static void wind(W*w,const D*p,D t,D*o){D s=(p[0]*w->dirx+p[1]*w->diry);D U=gustat(w,t-s/6.);D e[3]={0,0,0};for(int i=0;i<w->nm;i++){D*m=w->modes+9*i;D ph=m[0]*p[0]+m[1]*p[1]+m[2]*p[2]-m[3]*t+m[4];D q=sin(ph);e[0]+=m[5]*q;e[1]+=m[6]*q;e[2]+=m[7]*sin(ph*1.0+1.3+m[8]);}
   o[0]=U*(w->dirx+e[0]);o[1]=U*(w->diry+e[1]);o[2]=U*e[2];
@@ -28,6 +28,8 @@ void step(W*w,D t,D dt,int ns,int sweeps){int n=w->n;D*F=malloc(n*24),*N=malloc(
   memset(lam,0,w->nd*8);D id2=1/(dt*dt);
   for(int q=0;q<sweeps;q++){for(int k0=0;k0<w->nd;k0++){int k=q&1?w->nd-1-k0:k0;if(!w->da[k])continue;int a=w->di[2*k],b=w->di[2*k+1];D wa=w->gl[a]?0:w->im[a],wb=w->gl[b]?0:w->im[b];if(wa+wb==0)continue;D d[3];for(int j=0;j<3;j++)d[j]=w->x[3*a+j]-w->x[3*b+j];D l=sqrt(DOT(d,d))+1e-12;D C=l-w->dL[k],al=w->dc[k]*id2;D dl=(-C-al*lam[k])/(wa+wb+al);lam[k]+=dl;dl/=l;for(int j=0;j<3;j++){w->x[3*a+j]+=wa*dl*d[j];w->x[3*b+j]-=wb*dl*d[j];}}
    for(int k=0;k<w->nst;k++){int a=w->st[2*k],b=w->st[2*k+1];D*A=w->x+3*a,*B=w->x+3*b;D dx=A[0]-B[0],dy=A[1]-B[1];if(dx*dx+dy*dy<.0012){D e=.0016-(A[2]-B[2]);if(e>0&&e<.03){D wa=w->im[a],wb=w->im[b];if(wa+wb>0){A[2]+=e*wa/(wa+wb);B[2]-=e*wb/(wa+wb);}}}}
+   /* cloth layers: two points that lie on different layers (a fold, front and back of a garment) never come closer than spd: they slide apart instead of passing through */
+   for(int k=0;k<w->nsp;k++){int a=w->sp[2*k],b=w->sp[2*k+1];D*A=w->x+3*a,*B=w->x+3*b;D d[3]={A[0]-B[0],A[1]-B[1],A[2]-B[2]};D l=sqrt(DOT(d,d));D m=w->spd[k];if(l<m){D wa=w->im[a],wb=w->im[b];if(wa+wb>0){D e=(m-l)/(l+1e-9)/(wa+wb);if(l<1e-6){d[0]=0;d[1]=1;d[2]=0;e=m/(wa+wb);}for(int j=0;j<3;j++){A[j]+=d[j]*e*wa;B[j]-=d[j]*e*wb;}}}}
    for(int i=0;i<n;i++){if(w->gl[i]||w->im[i]==0)continue;D*X=w->x+3*i,*P0=p+3*i;
     if(w->wall<1e8&&X[1]>w->wall-w->off[i]){D e=X[1]-(w->wall-w->off[i]);X[1]-=e;D tx=X[0]-P0[0],tz=X[2]-P0[2],tl=sqrt(tx*tx+tz*tz);D k=tl>0?fmin(1,w->mu*e/tl):0;X[0]-=tx*k;X[2]-=tz*k;}
     if(w->ground>-1e8&&X[2]<w->ground+w->off[i]){D e=w->ground+w->off[i]-X[2];X[2]+=e;D tx=X[0]-P0[0],ty=X[1]-P0[1],tl=sqrt(tx*tx+ty*ty);D k=tl>0?fmin(1,w->mu*e/tl):0;X[0]-=tx*k;X[1]-=ty*k;}

@@ -1,12 +1,12 @@
 ---
 name: anime-scenes
-description: Anime-style landscape videos and stills drawn entirely in code from reusable parts - trees, grass, flowers, clouds, mountains, lakes, paths in a layered wind, a physically correct bicycle, cycle rickshaw, thela (push cart) and naav (rowing boat) with people, real monsoon rain (wet roads, puddles, koi pond, veranda), any weather and light, five realistic 3D bargad (banyan) scenes with wind and water physics, and realistic papers in the wind (wall posters, job board, newspapers, hoarding, notices; pasted, half peeled, pinned, torn, on a road), plus narration, effects and music. Use for any anime scene or background request (Hinglish too, like "anime scene banao", "baarish wala scene", "bargad ka ped", "deewar par poster"), rain, a banyan or realistic tree, a cycle, rickshaw, thela or naav, a poster, billboard, notice or newspaper prop, a hillside, forest, valley, lake, country road, sky or mood, a series of such scenes, the signature scene, or to change the season, time, weather, light or wind of a scene.
+description: Anime-style and realistic 3D scenes drawn entirely in code - trees, grass, clouds, mountains, lakes and paths in a layered wind, a bicycle, rickshaw, thela and naav with people, monsoon rain, any weather and light, five 3D bargad (banyan) scenes with wind and water physics, papers in the wind (posters, job board, newspapers, hoarding, notices), cloth from around the world with its own physics (saree, dupatta, dhoti, kente, tartan, keffiyeh, serape, batik, kanga on washing lines), and jewellery with swing physics and sound (jhumka, maang tikka, choodiyan, paayal, squash blossom, Maasai collar, torc). Use for any anime scene or background (Hinglish too, like "anime scene banao", "baarish wala scene", "bargad ka ped", "deewar par poster", "kapde sookh rahe", "jhumka", "gehne"), rain, a banyan, a vehicle, a paper, cloth, garment or jewellery prop, a landscape, sky or mood, or to change season, time, weather, light or wind.
 ---
 
 # Anime scenes (Code Frames)
 
-Everything here is drawn by code: no AI images or video, no stock footage, no downloaded textures. There are three engines: the painted
-anime one (`engine/anime/`, most of this file), the realistic 3D banyans (`engine/bargad/`, see `references/bargad.md`) and realistic papers in the wind (`engine/kaagaz/`, see `references/kaagaz.md`). The painted engine grows
+Everything here is drawn by code: no AI images or video, no stock footage, no downloaded textures. There are five engines: the painted
+anime one (`engine/anime/`, most of this file), the realistic 3D banyans (`engine/bargad/`, see `references/bargad.md`) realistic papers in the wind (`engine/kaagaz/`, see `references/kaagaz.md`), cloth from around the world (`engine/kapda/`, `references/kapda.md`) and jewellery (`engine/gehne/`, `references/gehne.md`). The painted engine grows
 every tree from numbers, paints it once, then moves it every frame with a wind that works in layers. Read this file
 first, then the guide for whatever the scene has:
 
@@ -15,6 +15,8 @@ first, then the guide for whatever the scene has:
 | `references/bargad.md` | **a banyan (bargad, vat vriksh), or a realistic, photo-like tree scene**: five ready 3D scenes with stills, and how to grow a new one |
 | `references/bargad-physics.md` | making a bargad scene move: wind in limbs, leaves and hanging roots, water, lotus, floating lamps |
 | `references/kaagaz.md` | **a poster, notice, job board, newspaper, hoarding, banner, letter or any paper**, on a wall, board, pole, string or road, and how wind moves it |
+| `references/kapda.md` | **clothes or fabric**: a saree, dupatta, dhoti, kente, tartan, keffiyeh, serape, batik or kanga, folded over or pegged on a line, and how each moves in wind |
+| `references/gehne.md` | **jewellery**: jhumka, maang tikka, choodiyan, paayal, squash blossom, Maasai collar, torc; stills, swing physics, ghungroo sound |
 | `references/parts-kit.md` | **anything new**: building a scene or a series from ready parts (read it first for every new scene) |
 | `references/vehicles.md` | a cycle rickshaw, a thela (push cart with fruit and vegetables) or a naav (rowing boat) |
 | `references/cycle.md` | a bicycle or cyclist, or building any other moving machine with the same technique |
