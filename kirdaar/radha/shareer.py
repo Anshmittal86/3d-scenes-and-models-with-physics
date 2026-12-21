@@ -27,7 +27,7 @@ def ellipsoid(P, c, r):                              # good-enough ellipsoid dis
 
 def torso(P):                                        # elliptic cross sections stacked from hip to neck, radii interpolated along z
     z = P[..., 2]; zs = [J['crotch'] - 1, J['hip'] - 5, J['hip'], J['waist'], J['underbust'], J['bust'], J['shoulder'] - 1.5, J['neck0'] + 1]
-    rx = [8.0, 14.6, 15.2, 11.2, 12.2, 13.0, 13.5, 6.0]; ry = [6.5, 9.8, 10.2, 8.0, 8.6, 8.8, 7.2, 5.0]; cy = [.8, 1.2, 1.2, .3, 0, -.2, .6, .5]
+    rx = [8.0, 14.2, 14.6, 11.2, 12.2, 13.0, 13.5, 6.0]; ry = [6.5, 9.8, 10.2, 8.0, 8.6, 8.8, 7.2, 5.0]; cy = [.8, 1.2, 1.2, .3, 0, -.2, .6, .5]
     X = np.interp(z, zs, rx); Y = np.interp(z, zs, ry); C = np.interp(z, zs, cy)
     e = np.sqrt((P[..., 0] / X) ** 2 + ((P[..., 1] - C) / Y) ** 2); d = (e - 1) * np.minimum(X, Y)
     return np.maximum(d, np.maximum(zs[0] - z, z - zs[-1]))     # capped at both ends; the smooth union rounds the caps
@@ -37,12 +37,12 @@ def body(P):
     d = smin(d, ellipsoid(P, (0, 1.6, J['crotch'] + 7.5), (12.5, 9.6, 8.5)), 5)                     # seat and lower belly
     for s in (-1, 1):
         d = smin(d, ellipsoid(P, (s * 5.2, -5.6, J['bust'] - .5), (5.4, 4.2, 5.0)), 3)         # bust
-        sh = (s * 16.0, .6, J['shoulder'] - 3.5); el = (s * 20.0, 1.6, J['elbow']); wr = (s * 22.6, .4, J['wrist'])
+        sh = (s * 16.0, .6, J['shoulder'] - 3.5); el = (s * 20.8, 1.6, J['elbow']); wr = (s * 24.2, .4, J['wrist'])
         d = smin(d, ellipsoid(P, (s * 15.8, .6, J['shoulder'] - 3.5), (4.0, 4.6, 5.6)), 3.5)    # deltoid
         d = smin(d, capsule(P, (s * 4, .8, J['neck0'] + .5), (s * 14.5, .6, J['shoulder'] - 1.5), 3.2, 3.6), 3)  # trapezius: sloping shoulder line
-        d = smin(d, capsule(P, sh, el, 4.3, 3.3), 2.5)                                          # upper arm
-        d = smin(d, capsule(P, el, wr, 3.3, 2.35), 1.5)                                         # forearm
-        d = smin(d, ellipsoid(P, (s * 23.4, -.6, (J['wrist'] + J['finger']) / 2 + .8), (1.5, 4.1, 7.4)), 1.2)  # hand, palm to leg
+        arm = smin(capsule(P, sh, el, 4.3, 3.3), capsule(P, el, wr, 3.3, 2.35), 1.5)              # upper arm + forearm
+        arm = smin(arm, ellipsoid(P, (s * 25.0, -.6, (J['wrist'] + J['finger']) / 2 + .8), (1.5, 4.1, 7.4)), 1.2)  # hand, palm to leg
+        d = smin(d, arm, 2.5)                    # the arm joins the body at the shoulder only: forearm and hand stay clear of the hip
         hp = (s * 8.3, .8, J['crotch'] + 8); kn = (s * 7.4, .2, J['knee']); an = (s * 6.6, 1.6, J['ankle'])
         d = smin(d, capsule(P, hp, kn, 8.0, 4.8), 5)                                            # thigh
         d = smin(d, capsule(P, kn, an, 4.6, 2.6), 1.5)                                          # shin
@@ -61,7 +61,22 @@ def mesh(step=.45):
     for i, x in enumerate(xs):                                                                 # one slab at a time keeps memory small
         Y, Z = np.meshgrid(ys, zs, indexing='ij'); P = np.stack([np.full_like(Y, x), Y, Z], -1); D[i] = body(P)
     v, f, n, _ = marching_cubes(D, 0, spacing=(step,) * 3)
-    v += np.array([xs[0], ys[0], zs[0]]); return v.astype(np.float32), f.astype(np.int32)
+    v += np.array([xs[0], ys[0], zs[0]]); return safai(v, f)
+
+def safai(v, f, weld=.12, smooth=6):
+    """Marching cubes leaves slivers (triangles with almost no area) that flip when the body bends and show as specks.
+    Weld near points, drop degenerate faces, relax the vertices a little along the surface, then re-triangulate."""
+    import bpy, bmesh
+    bm = bmesh.new(); vs = [bm.verts.new(p) for p in v.tolist()]; bm.verts.ensure_lookup_table()
+    for a, b, c in f.tolist():
+        try: bm.faces.new((vs[a], vs[b], vs[c]))
+        except ValueError: pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=weld)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=weld * .5)
+    for _ in range(smooth): bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.index_update()
+    V = np.array([p.co[:] for p in bm.verts], np.float32); F = np.array([[p.index for p in t.verts] for t in bm.faces], np.int32); bm.free()
+    return V, F
 
 if __name__ == '__main__':
     v, f = mesh(); np.savez(OUT + '/shareer.npz', v=v, f=f); print('verts', len(v), 'faces', len(f), 'height', v[:, 2].max() - v[:, 2].min())

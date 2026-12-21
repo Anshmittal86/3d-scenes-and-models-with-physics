@@ -22,8 +22,16 @@ Chanchal aur khush, swabhimaani (naraz ho to muh pher le, haath baandh le), sakh
 ```
 python shareer.py      # naap se putla (mesh) -> out/shareer.npz, 1 s
 python dekho.py 48     # Blender: saamne/bagal/teen-chauthai render + design sheet par milaan -> out/milan.jpg
+python chalao.py 66 24 720   # dhaancha + chaal: putla chalta hua -> out/chaal.mp4 (7 min, 2 core)
 ```
 (`bpy` wala python chahiye: `pip install bpy scikit-image opencv-python`)
 
 ## Steps
-1. shareer (putla bana, `stills/1_putla.jpg`) + dhaancha  2. chehra + baal  3. kapde + physics  4. chaal  5. bhaav + honth  6. library mein jodna
+1. shareer (putla bana, `stills/1_putla.jpg`) + dhaancha aur chaal (`stills/2_chaal.jpg`)  2. chehra + baal  3. kapde + physics  4. chaal  5. bhaav + honth  6. library mein jodna
+
+## Dhaancha kaise kaam karta hai (`dhaancha.py`)
+- 23 haddiyan: kamar, pet, seena, gardan, sir, aur dono taraf kandha, baanh, kohni, haath, jangh, ghutna, panja.
+- Har bindu pehle sabse paas wali haddi ka hota hai (moti haddiyon ki doori unki satah se naapi jaati hai).
+- Phir ye vazan shareer ki satah par failaaya jaata hai: jod par dono taraf ka vazan barabar milta hai, kuch nahi phatta,
+  aur jo hisse sirf chhoo rahe hain (jangh se jangh, haath se kulha) unka vazan aapas mein nahi milta.
+- Chaal (`chaal()`): jangh, ghutne, panje, baanhein ulti disha mein, kamar ka ghoomna aur jhukna, upar-neeche uchhalna.
