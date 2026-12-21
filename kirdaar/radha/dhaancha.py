@@ -42,7 +42,7 @@ def rot(ax, deg):
             'z': np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])}[ax]
 
 class Dhaancha:
-    def __init__(self, v, f, spread=60):
+    def __init__(self, v, f, spread=60, dq=True):
         """Each vertex starts fully on its nearest bone (measured from thick bones' surfaces). The weights are then diffused over
         the mesh surface, so every joint blends over a few centimetres and both sides of a joint always agree: nothing tears,
         and flesh that only touches across a gap (thigh against thigh, hand against hip) never shares a bone."""
@@ -53,7 +53,7 @@ class Dhaancha:
         e = np.r_[f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]; A = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)).tocsr()
         A = A + A.T; A.data[:] = 1; A = sp.diags(1 / np.asarray(A.sum(1)).ravel()) @ A
         for _ in range(spread): W = .5 * W + .5 * (A @ W)
-        W[W < 1e-3] = 0; self.W = W / W.sum(1, keepdims=True); self.A = A
+        W[W < 1e-3] = 0; self.W = W / W.sum(1, keepdims=True); self.A = A; self.dq = dq
 
     def pose(self, ang, root=(0, 0, 0)):
         """ang: {bone: [(axis, degrees), ...]} in the parent's frame, applied at the bone's pivot. root: pelvis offset (cm)."""
@@ -65,11 +65,39 @@ class Dhaancha:
             if p is None: L[:3, 3] += root
             M[k] = L if p is None else M[p] @ L
         T = np.stack([M[k] for k in NAMES])                   # (bones, 4, 4)
-        vh = np.c_[self.v, np.ones(len(self.v))]
-        out = np.einsum('vb,bij,vj->vi', self.W, T[:, :3, :], vh, optimize=True)
+        if self.dq: out = self._dqs(T)
+        else:
+            vh = np.c_[self.v, np.ones(len(self.v))]
+            out = np.einsum('vb,bij,vj->vi', self.W, T[:, :3, :], vh, optimize=True)
         dv = out - self.v                                     # smooth the displacement a little: removes tiny folds from blending
         for _ in range(8): dv = .5 * dv + .5 * (self.A @ dv)
         self.M = M; return (self.v + dv).astype(np.float32)
+
+def _quat(R):                                             # rotation matrices (n,3,3) -> unit quaternions (n,4) w,x,y,z
+    w = np.sqrt(np.maximum(0, 1 + R[:, 0, 0] + R[:, 1, 1] + R[:, 2, 2])) / 2
+    x = np.sqrt(np.maximum(0, 1 + R[:, 0, 0] - R[:, 1, 1] - R[:, 2, 2])) / 2
+    y = np.sqrt(np.maximum(0, 1 - R[:, 0, 0] + R[:, 1, 1] - R[:, 2, 2])) / 2
+    z = np.sqrt(np.maximum(0, 1 - R[:, 0, 0] - R[:, 1, 1] + R[:, 2, 2])) / 2
+    x = np.copysign(x, R[:, 2, 1] - R[:, 1, 2]); y = np.copysign(y, R[:, 0, 2] - R[:, 2, 0]); z = np.copysign(z, R[:, 1, 0] - R[:, 0, 1])
+    return np.stack([w, x, y, z], 1)
+
+def _qmul(a, b):
+    w1, x1, y1, z1 = a[..., 0], a[..., 1], a[..., 2], a[..., 3]; w2, x2, y2, z2 = b[..., 0], b[..., 1], b[..., 2], b[..., 3]
+    return np.stack([w1*w2 - x1*x2 - y1*y2 - z1*z2, w1*x2 + x1*w2 + y1*z2 - z1*y2, w1*y2 - x1*z2 + y1*w2 + z1*x2, w1*z2 + x1*y2 - y1*x2 + z1*w2], -1)
+
+def _dqs(self, T):
+    """Dual quaternion skinning (Kavan et al. 2007): blend each bone's rotation+translation as a dual quaternion, so a bent
+    knee, hip or elbow keeps its volume instead of pinching like the plain matrix average does."""
+    q0 = _quat(T[:, :3, :3]); t = np.c_[np.zeros(len(T)), T[:, :3, 3]]; qe = .5 * _qmul(t, q0)
+    W = self.W.copy(); ref = q0[W.argmax(1)]                                # keep every bone's quaternion in the same hemisphere
+    sgn = np.sign(np.einsum('vk,bk->vb', ref, q0)); sgn[sgn == 0] = 1; W = W * sgn
+    b0 = W @ q0; be = W @ qe; n = np.linalg.norm(b0, axis=1, keepdims=True); b0 /= n; be /= n
+    w, v3 = b0[:, :1], b0[:, 1:]; p = self.v
+    r = p + 2 * np.cross(v3, np.cross(v3, p) + w * p)                       # rotate by the blended real part
+    tr = 2 * (w * be[:, 1:] - be[:, :1] * v3 + np.cross(v3, be[:, 1:]))      # translation from the dual part
+    return r + tr
+
+Dhaancha._dqs = _dqs
 
 def chaal(t, period=1.1):
     """A relaxed walk in place. Returns (angles, root offset). Positive x-rotation swings a limb backward (+y)."""
