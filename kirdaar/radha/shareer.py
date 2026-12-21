@@ -1,0 +1,67 @@
+"""Radha's body, step 1: a smooth mannequin from measurements taken off the turnaround sheet.
+
+The body is a signed distance field (capsules and ellipsoids joined with a smooth union), meshed with marching cubes,
+then lit and rendered in Blender from the front and the side with orthographic cameras, so it can be laid over the sheet.
+Units are centimetres, z up, she faces -y.   python shareer.py  ->  out/shareer.npz, out/front.png, out/side.png, out/milan.jpg
+"""
+import numpy as np, os, json
+from skimage.measure import marching_cubes
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/out'; os.makedirs(OUT, exist_ok=True)
+
+# ---- measurements (cm above the floor), read off ref/2_turnaround: crown 345 px, sole 2085 px, 158 cm tall -> 0.0908 cm/px
+H = 158.0
+J = dict(crown=158, chin=136, neck0=128, shoulder=125.5, bust=116.5, underbust=110, waist=97, hip=86, crotch=74,
+         elbow=101, wrist=77, finger=63, knee=44, ankle=8.6)
+
+def smin(a, b, k):                                   # polynomial smooth minimum: joins two shapes with a fillet of size k
+    h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
+
+def capsule(P, a, b, ra, rb):                        # cone-ish capsule from a (radius ra) to b (radius rb)
+    a, b = np.array(a, np.float32), np.array(b, np.float32); ba = b - a; pa = P - a
+    t = np.clip((pa @ ba) / (ba @ ba), 0, 1); r = ra + (rb - ra) * t
+    return np.linalg.norm(pa - t[..., None] * ba, axis=-1) - r
+
+def ellipsoid(P, c, r):                              # good-enough ellipsoid distance (scaled sphere, corrected by the gradient length)
+    q = (P - np.array(c, np.float32)) / np.array(r, np.float32); k0 = np.linalg.norm(q, axis=-1)
+    k1 = np.linalg.norm(q / np.array(r, np.float32), axis=-1); return k0 * (k0 - 1) / np.maximum(k1, 1e-6)
+
+def torso(P):                                        # elliptic cross sections stacked from hip to neck, radii interpolated along z
+    z = P[..., 2]; zs = [J['crotch'] - 1, J['hip'] - 5, J['hip'], J['waist'], J['underbust'], J['bust'], J['shoulder'] - 1.5, J['neck0'] + 1]
+    rx = [8.0, 14.6, 15.2, 11.2, 12.2, 13.0, 13.5, 6.0]; ry = [6.5, 9.8, 10.2, 8.0, 8.6, 8.8, 7.2, 5.0]; cy = [.8, 1.2, 1.2, .3, 0, -.2, .6, .5]
+    X = np.interp(z, zs, rx); Y = np.interp(z, zs, ry); C = np.interp(z, zs, cy)
+    e = np.sqrt((P[..., 0] / X) ** 2 + ((P[..., 1] - C) / Y) ** 2); d = (e - 1) * np.minimum(X, Y)
+    return np.maximum(d, np.maximum(zs[0] - z, z - zs[-1]))     # capped at both ends; the smooth union rounds the caps
+
+def body(P):
+    d = torso(P)
+    d = smin(d, ellipsoid(P, (0, 1.6, J['crotch'] + 7.5), (12.5, 9.6, 8.5)), 5)                     # seat and lower belly
+    for s in (-1, 1):
+        d = smin(d, ellipsoid(P, (s * 5.2, -5.6, J['bust'] - .5), (5.4, 4.2, 5.0)), 3)         # bust
+        sh = (s * 16.0, .6, J['shoulder'] - 3.5); el = (s * 20.0, 1.6, J['elbow']); wr = (s * 22.6, .4, J['wrist'])
+        d = smin(d, ellipsoid(P, (s * 15.8, .6, J['shoulder'] - 3.5), (4.0, 4.6, 5.6)), 3.5)    # deltoid
+        d = smin(d, capsule(P, (s * 4, .8, J['neck0'] + .5), (s * 14.5, .6, J['shoulder'] - 1.5), 3.2, 3.6), 3)  # trapezius: sloping shoulder line
+        d = smin(d, capsule(P, sh, el, 4.3, 3.3), 2.5)                                          # upper arm
+        d = smin(d, capsule(P, el, wr, 3.3, 2.35), 1.5)                                         # forearm
+        d = smin(d, ellipsoid(P, (s * 23.4, -.6, (J['wrist'] + J['finger']) / 2 + .8), (1.5, 4.1, 7.4)), 1.2)  # hand, palm to leg
+        hp = (s * 8.3, .8, J['crotch'] + 8); kn = (s * 7.4, .2, J['knee']); an = (s * 6.6, 1.6, J['ankle'])
+        d = smin(d, capsule(P, hp, kn, 8.0, 4.8), 5)                                            # thigh
+        d = smin(d, capsule(P, kn, an, 4.6, 2.6), 1.5)                                          # shin
+        d = smin(d, ellipsoid(P, (s * 6.6, -.2, J['knee'] - 9), (4.6, 4.6, 8)), 2)              # calf
+        d = smin(d, ellipsoid(P, (s * 7.0, -5.2, 3.0), (3.9, 11.0, 3.2)), 2)                    # foot
+        d = smin(d, ellipsoid(P, (s * 6.5, 3.6, 4.0), (2.6, 3.0, 3.6)), 1.5)                    # heel
+    d = smin(d, capsule(P, (0, .6, J['neck0'] - 2), (0, .2, J['chin'] + 1), 4.3, 4.0), 2.5)    # neck
+    head = ellipsoid(P, (0, .8, 147.6), (7.6, 9.4, 10.6))                                        # skull
+    head = smin(head, ellipsoid(P, (0, -3.0, 140.2), (5.6, 5.6, 5.0)), 3)                        # jaw and chin
+    for s in (-1, 1): head = smin(head, ellipsoid(P, (s * 7.6, .8, 145.0), (.9, 1.8, 2.8)), .8)  # ears
+    return smin(d, head, 1.5)
+
+def mesh(step=.45):
+    xs = np.arange(-30, 30, step, dtype=np.float32); ys = np.arange(-20, 16, step, dtype=np.float32); zs = np.arange(-1, 160, step, dtype=np.float32)
+    D = np.empty((len(xs), len(ys), len(zs)), np.float32)
+    for i, x in enumerate(xs):                                                                 # one slab at a time keeps memory small
+        Y, Z = np.meshgrid(ys, zs, indexing='ij'); P = np.stack([np.full_like(Y, x), Y, Z], -1); D[i] = body(P)
+    v, f, n, _ = marching_cubes(D, 0, spacing=(step,) * 3)
+    v += np.array([xs[0], ys[0], zs[0]]); return v.astype(np.float32), f.astype(np.int32)
+
+if __name__ == '__main__':
+    v, f = mesh(); np.savez(OUT + '/shareer.npz', v=v, f=f); print('verts', len(v), 'faces', len(f), 'height', v[:, 2].max() - v[:, 2].min())

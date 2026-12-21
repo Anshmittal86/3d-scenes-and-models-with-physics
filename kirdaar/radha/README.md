@@ -18,5 +18,12 @@ Gemini (Nano Banana) se bani tasveerein. Ye sirf naksha hain, film mein nahi jaa
 ## Swabhaav
 Chanchal aur khush, swabhimaani (naraz ho to muh pher le, haath baandh le), sakhiyon ki mukhiya, judaai mein chup aur door dekhti.
 
+## Chalana
+```
+python shareer.py      # naap se putla (mesh) -> out/shareer.npz, 1 s
+python dekho.py 48     # Blender: saamne/bagal/teen-chauthai render + design sheet par milaan -> out/milan.jpg
+```
+(`bpy` wala python chahiye: `pip install bpy scikit-image opencv-python`)
+
 ## Steps
-1. shareer + dhaancha  2. chehra + baal  3. kapde + physics  4. chaal  5. bhaav + honth  6. library mein jodna
+1. shareer (putla bana, `stills/1_putla.jpg`) + dhaancha  2. chehra + baal  3. kapde + physics  4. chaal  5. bhaav + honth  6. library mein jodna
