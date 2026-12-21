@@ -1,4 +1,8 @@
-# Radha (3D, realistic look) — kaam chal raha hai
+# Radha (3D, realistic look) — abhi ruka hua (21 Dec 2026)
+
+**Kahan ruke:** putla, dhaancha, DQS, chaal aur jaanch tool taiyaar. Chehra code se putle jaisa hi bana, isliye 3D roop image-to-3D
+(Hugging Face par TRELLIS.2 ya Hunyuan3D-2) se lena tay hua. Aage: saade kapdon wali Gemini tasveer -> GLB -> yahi dhaancha lagana.
+Detail: `docs/kirdaar-research.md`.
 
 Radha ka 3D kirdaar, poora code se: shareer, haddiyon ka dhaancha, chaal, kapdon aur baalon ki physics, chehre ke bhaav.
 Blender sirf roshni aur render ke liye, wo bhi Python code se.
