@@ -28,3 +28,10 @@ Radha 3D (aur aage har kirdaar) ke liye kaunsi science aur kaunsa code. Har fais
 ## 6. Shareer ka aakar
 - Abhi: naap se SDF (capsule + ellipsoid, smooth union) → marching cubes → saaf mesh. Poora code.
 - Vikalp (agar chehra/haath kaafi asli na bane): **MakeHuman** ka base mesh CC0 hai (koi bhi use, bina shart). Ye code nahi, ek taiyaar mesh hai, isliye abhi nahi liya.
+
+## Faisla (21 Dec 2026): roop AI se, harkat code se
+- Chehra code se (ellipsoid + capsule SDF) banaya: naap sahi baitha, par chehra putle jaisa hi raha. Sundar chehra niyam nahi, kala hai;
+  studio bhi use sculpt ya scan karte hain. Prayog `kirdaar/radha/purana_prayog/` mein rakha hai.
+- Ab: Radha ka 3D roop (shareer + chehra + rang) Gemini tasveer -> image-to-3D (Hunyuan3D, open source; ya Tripo/Meshy) se.
+  Shareer saade tight kapdon mein aur baal kase hue, taaki lehenga, odhni aur baal code se alag ban sakein aur unme physics ho.
+- Code ka kaam: dhaancha, vazan, DQS, chaal, bhaav, kapde (XPBD), baal (Follow-The-Leader), roshni, scenes.
