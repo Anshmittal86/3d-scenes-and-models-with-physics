@@ -33,8 +33,9 @@ python hawa.py dhoop prep; python hawa.py dhoop sim  # 10 s, 35 s
 python hawa.py dhoop still 60 180                    # look: /tmp/v/dhoop60.jpg
 python hawa.py dhoop draw 0 240 1                    # 4 to 10 s a frame; -> parat/dhoop/fr/
 ```
-Folders it expects side by side: `mausam/`, `kaagaz/`, and `kit.py`, `grow.py` from `engine/bargad/`. Compile once:
-`gcc -O3 -march=native -ffast-math -shared -fPIC -w chitra.c -o chitra.so -lm`. Use the Python that has bpy and OpenEXR.
+It runs straight from a clone: it finds `engine/bargad/` and `engine/kaagaz/` beside itself and compiles `chitra.c` on first use. First make the
+posters once (`node chhapai.mjs` in `engine/kaagaz/`, see `kaagaz.md`). Use the Python that has bpy, OpenEXR, numpy, scipy and opencv.
+`radha.sh` renders her frames (set `RIG` and `MAUSAM`), `khincho.sh dhoop aandhi ...` draws whole scenes, `jodo.sh film.mp4` joins them.
 
 ## Radha
 1. `python sundar.py` in the rig folder: `radha3` (cel art) -> `radha4` (softer, coloured lines) and `radha4n` (the same parts as normals).

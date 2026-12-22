@@ -13,3 +13,8 @@ chhap/
 set_*/
 !engine/kaagaz/set_*.py
 .env*
+parat/
+engine/mausam/radha/
+parat_*/
+*.npz
+*.npy

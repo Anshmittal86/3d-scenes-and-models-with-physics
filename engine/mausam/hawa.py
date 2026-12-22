@@ -1,8 +1,10 @@
 """Wind, water, rain, snow, dust and paper for the five weathers. Nothing is keyframed: every motion comes from a physical model.
    python hawa.py <name> prep | sim | draw FROM TO STEP | still F [F ...]"""
 import sys, os, ctypes, numpy as np, cv2
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../kaagaz']; cv2.setNumThreads(1); f4 = np.float32; TAU = 2 * np.pi; FPS = 30; SEC = 8.; NF = int(FPS * SEC); W, H, SS = 1920, 1080, 2
-C = ctypes.CDLL(HERE + '/chitra.so'); F_ = ctypes.c_float; p_ = lambda a: None if a is None else a.ctypes.data_as(ctypes.c_void_p); cont = lambda a, t=f4: np.ascontiguousarray(a, t); base = lambda n: n.split('.')[0]
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../kaagaz']; sys.path.append(HERE + '/../bargad'); cv2.setNumThreads(1); f4 = np.float32; TAU = 2 * np.pi; FPS = 30; SEC = 8.; NF = int(FPS * SEC); W, H, SS = 1920, 1080, 2
+SO = HERE + '/chitra.so'
+if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(HERE + '/chitra.c'): import subprocess; subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', '-w', HERE + '/chitra.c', '-o', SO, '-lm'])
+C = ctypes.CDLL(SO); F_ = ctypes.c_float; p_ = lambda a: None if a is None else a.ctypes.data_as(ctypes.c_void_p); cont = lambda a, t=f4: np.ascontiguousarray(a, t); base = lambda n: n.split('.')[0]
 from mausam import MAUSAM
 name = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in MAUSAM else os.environ.get('MAUSAM', 'dhoop'); Q = MAUSAM[name]; D = f'{HERE}/parat/{name}'
 G = dict(np.load(D + '/geo.npz')); M = G['cam']; R0 = M[:3, :3].T; P0 = M[:3, 3]; FX = float(G['lens'][0] / G['lens'][1]) * W; SUN = G['sun'][:3]; SUNC = G['sun'][3:]

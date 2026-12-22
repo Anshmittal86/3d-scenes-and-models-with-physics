@@ -1,5 +1,6 @@
 """Trees of five seasons, grown from numbers with one shared skeleton (T0 limbs > T1 > T2 > T3 > sprigs) so one wind moves them all.
 gulmohar (flat umbrella in flower), neem, kadamb (round crown, orange balls), baans (bamboo), deodar (Himalayan cedar, snow)."""
+import os, sys; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bargad'))      # kit.py, grow.py
 from kit import *
 
 # ---- leaves -----------------------------------------------------------------------------------------------------------
