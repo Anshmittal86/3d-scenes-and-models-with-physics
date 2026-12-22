@@ -1,17 +1,18 @@
 ---
 name: anime-scenes
-description: Anime-style and realistic 3D scenes drawn entirely in code - trees, grass, clouds, mountains, lakes and paths in a layered wind, a bicycle, rickshaw, thela and naav with people, monsoon rain, any weather and light, five 3D bargad (banyan) scenes with wind and water physics, papers in the wind (posters, job board, newspapers, hoarding, notices), cloth from around the world with its own physics (saree, dupatta, dhoti, kente, tartan, keffiyeh, serape, batik, kanga on washing lines), and jewellery with swing physics and sound (jhumka, maang tikka, choodiyan, paayal, squash blossom, Maasai collar, torc). Use for any anime scene or background (Hinglish too, like "anime scene banao", "baarish wala scene", "bargad ka ped", "deewar par poster", "kapde sookh rahe", "jhumka", "gehne"), rain, a banyan, a vehicle, a paper, cloth, garment or jewellery prop, a landscape, sky or mood, or to change season, time, weather, light or wind.
+description: Anime-style and realistic 3D scenes drawn entirely in code - trees, grass, clouds, mountains, lakes and paths in a layered wind, a bicycle, rickshaw, thela and naav with people, monsoon rain, any weather and light, realistic 3D weather (sun, dust storm, rain, fog, snow) with six kinds of trees and a lit 2.5D Radha, five 3D bargad (banyan) scenes with wind and water physics, papers in the wind (posters, job board, newspapers, hoarding, notices), cloth from around the world with its own physics (saree, dupatta, dhoti, kente, tartan, keffiyeh, serape, batik, kanga), and jewellery with swing physics and sound (jhumka, maang tikka, choodiyan, paayal, squash blossom, Maasai collar, torc). Use for any anime scene or background (Hinglish too, like "anime scene banao", "baarish wala scene", "bargad ka ped", "deewar par poster", "kapde sookh rahe", "jhumka", "gehne"), rain, a banyan, a vehicle, a paper, cloth, garment or jewellery prop, a landscape, sky or mood, or to change season, time, weather, light or wind.
 ---
 
 # Anime scenes (Code Frames)
 
-Everything here is drawn by code: no AI images or video, no stock footage, no downloaded textures. There are five engines: the painted
-anime one (`engine/anime/`, most of this file), the realistic 3D banyans (`engine/bargad/`, see `references/bargad.md`) realistic papers in the wind (`engine/kaagaz/`, see `references/kaagaz.md`), cloth from around the world (`engine/kapda/`, `references/kapda.md`) and jewellery (`engine/gehne/`, `references/gehne.md`). The painted engine grows
+Everything here is drawn by code: no AI images or video, no stock footage, no downloaded textures. There are six engines: the painted
+anime one (`engine/anime/`, most of this file), the realistic 3D banyans (`engine/bargad/`, see `references/bargad.md`) realistic papers in the wind (`engine/kaagaz/`, see `references/kaagaz.md`), realistic weather with a lit 2.5D character (`engine/mausam/`, `references/mausam.md`), cloth from around the world (`engine/kapda/`, `references/kapda.md`) and jewellery (`engine/gehne/`, `references/gehne.md`). The painted engine grows
 every tree from numbers, paints it once, then moves it every frame with a wind that works in layers. Read this file
 first, then the guide for whatever the scene has:
 
 | Guide | Read it when the scene has |
 |---|---|
+| `references/mausam.md` | **weather with real 3D trees (start here for sun, dust storm, rain, fog or snow, and whenever Radha or another character stands in a landscape)**: gulmohar, neem, date palm, kadamb, bamboo, deodar; character lit by the scene; paper in the wind |
 | `references/bargad.md` | **a banyan (bargad, vat vriksh), or a realistic, photo-like tree scene**: five ready 3D scenes with stills, and how to grow a new one |
 | `references/bargad-physics.md` | making a bargad scene move: wind in limbs, leaves and hanging roots, water, lotus, floating lamps |
 | `references/kaagaz.md` | **a poster, notice, job board, newspaper, hoarding, banner, letter or any paper**, on a wall, board, pole, string or road, and how wind moves it |

@@ -10,6 +10,7 @@ baat par yahi library use karni hai.
 
 | Folder | Kya hai | Guide |
 |---|---|---|
+| `engine/mausam/` | paanch mausam asli 3D pedon ke saath: dhoop (gulmohar), aandhi (khajoor, neem), baarish (kadamb), kohra (baans), barf (deodar); Radha par scene ki asli roshni; har scene mein kaagaz | `references/mausam.md` |
 | `engine/bargad/` | asli jaise 3D bargad, paanch scene, hawa aur paani ki physics (Blender Cycles + C) | `references/bargad.md`, `references/bargad-physics.md` |
 | `engine/kaagaz/` | poster, naukri board, akhbaar, hoarding, notice: chhapai code se, hawa mein chipke/aadhe chipke/pin/fatna/sadak par | `references/kaagaz.md` |
 | `engine/kapda/` | duniya bhar ke kapde: bunai code se, har kapde ki apni physics (vazan, akdan, hawa ka paar hona), rassi par tah karke ya chimti se | `references/kapda.md` |

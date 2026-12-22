@@ -1,0 +1,3 @@
+# five scenes of 8 s, soft 0.6 s dissolves, sound -> $1
+X=""; for n in dhoop aandhi baarish kohra barf; do X="$X -framerate 30 -i parat/$n/fr/%04d.jpg"; done
+ffmpeg -v error -y $X -i awaaz.wav -filter_complex "[0][1]xfade=duration=0.6:offset=7.4[a];[a][2]xfade=duration=0.6:offset=14.8[b];[b][3]xfade=duration=0.6:offset=22.2[c];[c][4]xfade=duration=0.6:offset=29.6[d];[d]fade=t=in:d=0.5,fade=t=out:st=36.8:d=0.8,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]" -map "[v]" -map 5:a -c:v libx264 -crf 21 -preset medium -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -shortest -movflags +faststart $1
