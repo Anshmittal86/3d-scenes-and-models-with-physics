@@ -3,11 +3,12 @@ Radha (lit by this sky and sun) > what falls (petals, straw, rain, snow) > camer
 from hawa import *
 from raushni import shade
 import kagaz_ka_kaam as KK
+import aag
 def smooth(x, a, b): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 class Film:
     def __init__(s, radha=True):
         from scipy.spatial import cKDTree
-        s.o = {n[:-4]: np.load(f'{D}/{n}', mmap_mode='r') for n in os.listdir(D) if n.endswith('.npy')}; s.c = dict(np.load(D + '/col.npz')); s.L = cont(cv2.imread(D + '/lut.png', -1)[..., ::-1].astype(f4) / 65535); s.L = cont(s.L[::-1].reshape(40, 40, 40, 3)); s.pr = cont(exr(D + '/probe.exr')[..., :3])
+        s.o = {n[:-4]: np.load(f'{D}/{n}', mmap_mode='r') for n in os.listdir(D) if n.endswith('.npy')}; s.c = dict(np.load(D + '/col.npz')); s.L = cont(cv2.imread(D + '/lut.png', -1)[..., ::-1].astype(f4) / 65535); s.L = cont(s.L[::-1].reshape(40, 40, 40, 3)); s.pr0 = s.pr = cont(exr(D + '/probe.exr')[..., :3]); s.prt = {t: cont(exr(f'{D}/probe{t}.exr')[..., :3]) for t in TAGS if os.path.exists(f'{D}/probe{t}.exr')}
         s.gof = {}; a = 0
         for k in IM:
             if base(k.split('|')[1]) in ('ghaas', 'sarkanda'): s.gof[k] = a; a += len(IM[k])
@@ -28,12 +29,16 @@ class Film:
         S_ = R0 @ SUN; s.Lc = np.array([S_[0], S_[1], S_[2]]); s.sunpx = (W / 2 + FX * S_[0] / -S_[2], H / 2 - FX * S_[1] / -S_[2]) if S_[2] < -.05 else None
         Y, X = np.mgrid[0:H, 0:W].astype(f4); s.dx, s.dy = (X + .5 - W / 2) / FX, -(Y + .5 - H / 2) / FX; dl = np.sqrt(1 + s.dx ** 2 + s.dy ** 2); s.dl = dl; s.wz = (R0[0][2] * s.dx + R0[1][2] * s.dy - R0[2][2]); s.wx = (R0[0][0] * s.dx + R0[1][0] * s.dy - R0[2][0]); cs = np.clip((s.dx * s.Lc[0] + s.dy * s.Lc[1] - s.Lc[2]) / dl, 0, 1); s.phase = (.35 * cs ** 5 + .65 * cs ** 26).astype(f4)
         s.fn = [s.badal(r) for i in range(3)]
-        rr = np.hypot((X - W / 2) / W, (Y - H / 2) / H * .8); s.vig = (1 - .62 * np.clip(rr - .33, 0, 1) ** 1.3)[..., None].astype(f4); s.K = KK.Kaam(name, Q, G, s.pr, D); s.K.fullh = H * SS; s.radha = radha and os.path.isdir(f'{HERE}/radha/{name}/c'); s.rng = np.random.default_rng(77); s.parts()
+        rr = np.hypot((X - W / 2) / W, (Y - H / 2) / H * .8); s.vig = (1 - .62 * np.clip(rr - .33, 0, 1) ** 1.3)[..., None].astype(f4); s.K = KK.Kaam(name, Q, G, s.pr, D); s.K.fullh = H * SS; s.radha = radha and os.path.isdir(f'{HERE}/radha/{name}/c'); s.rng = np.random.default_rng(77); s.parts(); s.aag = aag.Aag(s) if LAU else None
     @staticmethod
     def badal(r):
         """Soft drifting patches of every size, seamless from left to right."""
         F = np.fft.rfft2(r.normal(size=(1024, 2048))); ky = np.fft.fftfreq(1024)[:, None] * 1.7; kx = np.fft.rfftfreq(2048)[None]; k = np.hypot(kx, ky); k[0, 0] = 1; n = np.fft.irfft2(F * k ** -1.75 * (k > .0012), (1024, 2048)); return (.5 + n / n.std() * .16).astype(f4)
     def fl(s, t): return sum(a * np.exp(-np.maximum(t - t0, 0) / .055) * (t >= t0 - 1e-6) for t0, a in Q.get('bijli', ())) if FL else 0.
+    def weights(s, t):
+        """How bright each extra light is right now: lightning, or lamps and fire with their own flicker."""
+        if LAU: return {k: v for k, v in s.aag.weights(t).items() if k in TAGS and v > .002}
+        fl = s.fl(t); return {'_b': fl} if fl > .01 else {}
     # ---- the scene geometry ----
     def verts(s, n, f):
         V = MV[n]; o = s.o; b = base(n)
@@ -44,10 +49,15 @@ class Film:
         if n in s.palm: j = s.palm.index(n); a = sway(o['dP'][f][j]); c = V.reshape(34, -1, 3); ct = c[:, :2].mean((0, 1)); r = np.linalg.norm(c - ct, axis=-1, keepdims=True); q = o['dF'][f][j * 34:j * 34 + 34][:, None]; k = (r / 2.2) ** 2; b2 = np.concatenate([q * k * .5, -.22 * np.abs(q[..., :1]) * k * (.4 + np.sin(np.arange(34) * 1.7)[:, None, None])], -1); return cont(a + b2.reshape(-1, 3))
         return V
     def scene(s, f, tag=''):
-        t = f / FPS; o = s.o; fl = s.fl(t)
+        t = f / FPS; o = s.o; wt = s.weights(t)
         for ly in LAYERS:
-            tx = sheet(ly); tx = cont(tx + sheet(ly + '_b') * np.array([fl, fl, fl, 0], f4)) if fl > .01 else tx; C.set_tex(p_(tx), W, H); s.keep = tx
-            col = lambda k: cont(s.c['c' + k] + fl * s.c['c_b' + k]) if fl > .01 and 'c_b' + k in s.c else s.c['c' + k]
+            tx = sheet(ly)
+            for tg, g in wt.items(): tx = cv2.scaleAdd(sheet(ly + tg), g, tx); tx[..., 3] = sheet(ly)[..., 3]
+            C.set_tex(p_(tx), W, H); s.keep = tx
+            def col(k):
+                c = s.c['c' + k]
+                for tg, g in wt.items(): c = c + g * s.c[f'c{tg}' + k] if f'c{tg}' + k in s.c else c
+                return cont(c)
             for l, n in MESH:
                 if l == ly: mesh(n, s.verts(n, f), col('m|' + n), s.c['vm|' + n], 1 if s.wet else 0)
             for l, a, c, kd, nt, n1 in INST:
@@ -102,6 +112,10 @@ class Film:
         if s.wet:
             s.mz[:] = 1e9; C.set_target(w, h, s.my * ss, p_(s.mr), p_(s.mz), p_(s.me), 1, 2); s.scene(f); C.set_tex(p_(sheet('plate')), W, H); C.fill_sky(); s.K.draw(f, R0, p, FX * ss, w, (H - s.my) * ss, s.mr, s.mz, flash=.5 * fl, mir=s.my * ss)
         s.z[:] = 1e9; C.set_target(w, h, 0, p_(s.rgb), p_(s.z), p_(s.e), 0, 2); s.scene(f); C.set_tex(p_(sheet('plate')), W, H); C.fill_sky()
+        if LAU:
+            s.pr = s.pr0.copy()
+            for tg, g in s.weights(t).items(): s.pr = s.pr + g * s.prt[tg]
+            s.pr = s.K.pr = cont(s.pr)
         if fl > .01: k = s.z > 1e8; s.rgb[k] += (bolt * .55 * fl).astype(f4)
         if s.wet:
             hh = cont(s.o['h'][f]); dx = (GX[1] - GX[0]) / (NX - 1); gx, gy = cv2.Sobel(hh, cv2.CV_32F, 1, 0, scale=1 / (8 * dx)), cv2.Sobel(hh, cv2.CV_32F, 0, 1, scale=1 / (8 * dx)); wv = np.array([(a, b, c, (ph - om * t) % TAU) for a, b, c, ph, om in s.waves], f4); X, Y = np.meshgrid(np.linspace(GX[0], GX[1], 64), np.linspace(GX[2], GX[3], 32)); wa = sum(np.hypot(*wind(X, Y, 0 * X + .3, t - .25 * i)) for i in range(1, 7)) / 6; am = cont(.10 + .30 * np.clip(wa / 4., 0, 1.4) ** 1.4)
@@ -117,9 +131,11 @@ class Film:
             od = od * np.clip(1 + pat * no * 1.5, .15, 3.)
         T = np.exp(-od)[..., None].astype(f4); fc = s.hor * br * (1 + (.6 * gl * s.phase)[..., None] * np.minimum(SUNC / max(SUNC.max(), 1e-6), 1).astype(f4) * 1.3) + bolt * fl * .30; a = a * T + fc * (1 - T); s.fc = fc
         if Q['kiran'] and s.sunpx: a = s.rays(a, z, T)
+        if s.aag: a = s.aag.dhuaan(a, z, f, p, Q)
         lit = s.lit
         # depth of field behind her
         if s.radha: bl = cv2.GaussianBlur(a, (0, 0), Q['dof']); k = smooth(z, 4.5, 14)[..., None] * .85; kn = 1 - smooth(z, 1.4, 2.4)[..., None]; k = np.maximum(k, kn * .9); a = a * (1 - k) + bl * k
+        if s.aag: a = s.aag.lau(a, z, f, p)
         if s.radha: A, al = s.her(f, p, fl)
         if Q.get('girta'): a = s.tumble(f, p, z, a, lit + .25)
         if Q.get('barsaat'): m = s.rain(f, p, z, 2.7)[..., None]; rc = s.hor * .85 + bolt * fl * .8; a = a * (1 - .42 * m) + rc * .42 * m; s.splash(a, f, p, z, lit, fl)
@@ -144,7 +160,9 @@ class Film:
         o = cv2.resize(cv2.GaussianBlur(o, (0, 0), 1.5), (W, H)); c = SUNC / SUNC.max(); near_ = 1 - np.exp(-np.minimum(z, 40) * s.dl / 14); return a + (o * near_)[..., None] * c.astype(f4) * Q['kiran'] * s.lit * 1.1
     def her(s, f, p, fl):
         r = Q['radha']; d = f'{HERE}/radha/{name}'; i = min(f, len(os.listdir(d + '/c')) - 1); c, n = cv2.imread(f'{d}/c/{i:04d}.png', -1), cv2.imread(f'{d}/n/{i:04d}.png', -1); k = r['s'] * r['d'] / (r['d'] - .55 * (p[1] - P0[1])); x = r['x'] - (p[0] - P0[0]) * FX / r['d'] * .8; M_ = np.float32([[k, 0, x - 960 * k], [0, k, r['bot'] - 1080 * k + (k - r['s']) * 300]])
-        c, n = (cv2.warpAffine(q, M_, (W, H), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR) for q in (c, n)); t = f / FPS; dp = .55 + .45 * np.sin(1.3 * t + .6) * np.sin(2.1 * t) if name == 'dhoop' else .9; A, al = shade(c, n, s.pr, s.Lc, SUNC.astype(f4), r, dp, fl * .85); T = .97 if name != 'kohra' else .955; A = A * T + s.fc * (1 - T); return A, np.clip(al, 0, 1)
+        c, n = (cv2.warpAffine(q, M_, (W, H), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR) for q in (c, n)); t = f / FPS; dp = .55 + .45 * np.sin(1.3 * t + .6) * np.sin(2.1 * t) if name == 'dhoop' else .9
+        if s.aag and 'jalna' in LAU: kj = float(np.minimum(s.aag.jala(t), 1).mean()); r = dict(r, kg=r['kg'] * (.30 + .85 * kj), tej=r['tej'] * (.80 + .22 * kj))      # she brightens as the lamps are lit
+        A, al = shade(c, n, s.pr, s.Lc, SUNC.astype(f4), r, dp, fl * .85); T = .97 if name != 'kohra' else .955; A = A * T + s.fc * (1 - T); return A, np.clip(al, 0, 1)
     def finish(s, a, f, t, fl):
         a = cont(np.maximum(a, 0) * Q.get('ujala', 1.)); C.lut(p_(a), H * W, p_(s.L), 40); a = np.clip(a, 0, 1); q = cv2.resize(np.clip(a - .60, 0, 1), (W // 4, H // 4), interpolation=cv2.INTER_AREA); b = cv2.GaussianBlur(q, (0, 0), 7) * .7 + cv2.GaussianBlur(q, (0, 0), 34) * .9; a = 1 - (1 - a) * (1 - np.clip(cv2.resize(b, (W, H)) * Q['bloom'], 0, 1))
         L = a.mean(-1, keepdims=True); a = np.clip((L + (a - L) * Q['sat']) * np.array(Q['warm'], f4), 0, 1); g = .45; c = Q['con']; a = np.where(a < g, g * (a / g) ** c, 1 - (1 - g) * ((1 - a) / (1 - g)) ** c); a = a * s.vig; a = a + .22 * (a - cv2.GaussianBlur(a, (0, 0), 1.1)) + np.random.default_rng(f).normal(0, .004, (H, W, 1)).astype(f4); return (np.clip(a[..., ::-1], 0, 1) * 255 + .5).astype(np.uint8)

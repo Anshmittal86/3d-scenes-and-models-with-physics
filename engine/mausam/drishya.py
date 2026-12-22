@@ -115,6 +115,18 @@ elif name == 'barf':                                                         # -
     c = k.ramp(z, (0., (.70, .62, .66)), (.14, (.52, .56, .70)), (.5, (.28, .37, .55))); c = k.mix(k.ramp(n1, (.40, 0.), (.70, .75)), c, (.62, .62, .70)); c = k.mix(k.math('MULTIPLY', k.math('POWER', dt, 7.), .7), c, (1.25, .80, .58)); bg = [q for q in w_.nodes if q.type == 'BACKGROUND'][0]; k._set(bg.inputs[0], c); bg.inputs[1].default_value = .95
     camera((0, -2.6, 1.55), (0., 6, 2.15), lens=25); EXPO = .55; SUN = (2.6, (1, .66, .46))
 
+elif name in ('aangan_subah', 'aangan_raat', 'chulha_subah', 'chulha_raat'):  # ---- a courtyard, by morning sun or by lamplight, from two places
+    import aangan; rng = np.random.default_rng(61); gr = aangan.gr; LAMPS = aangan.bana(van, rng); META['grove'] = 1; STAT += ['saman']; print('sprigs', len(van.spr[0]), 'lamps', len(LAMPS)); raat = name.endswith('raat')
+    if raat:
+        sun = (46, 118); world(rad(sun[0]), rad(sun[1]), 1., sun=.075, sun_col=(.55, .70, 1), sun_size=1.2, flat=(.01, .02, .05)); w_ = s.world.node_tree; k = M.__new__(M); k.t = w_; d = k.n('TexCoord').outputs['Generated']; x, y, z = k.n('SeparateXYZ', {0: d}).outputs; c = k.ramp(z, (0., (.060, .070, .110)), (.12, (.030, .045, .095)), (.5, (.010, .018, .052))); zz = k.math('ADD', k.math('MAXIMUM', z, 0.), .15); v = k.n('CombineXYZ', {0: k.math('DIVIDE', x, zz), 1: k.math('DIVIDE', y, zz), 2: 0.}).outputs[0]; n1 = k.noise(v, .8, 8, .58, .5); c = k.mix(k.math('MULTIPLY', k.ramp(n1, (.48, 0.), (.72, .7)), k.ramp(z, (0., .1), (.2, 1.))), c, (.052, .064, .100))
+        st = k.n('TexVoronoi', {'Vector': d, 'Scale': 95.}, feature='F1'); sc_ = k.n('SeparateColor', {0: st.outputs['Color']}).outputs; g = k.math('MULTIPLY', k.ramp(st.outputs['Distance'], (0., 1.), (.075, 0.)), k.math('POWER', sc_[0], 7.)); lp = k.n('LightPath').outputs['Is Camera Ray']; c = k.mix(k.math('MULTIPLY', k.math('MULTIPLY', g, lp), k.ramp(n1, (.45, 1.), (.62, 0.))), c, (1.5, 1.6, 1.9)); bg = [q for q in w_.nodes if q.type == 'BACKGROUND'][0]; k._set(bg.inputs[0], c); bg.inputs[1].default_value = .62; EXPO = 2.6; SUN = (.075, (.55, .70, 1))
+        def lamp(nm, p, w, col, r, sp=None): l = bpy.data.lights.new(nm, 'POINT'); l.energy = 0.; l.color = col; l.shadow_soft_size = r; l['w'] = w; ob = bpy.data.objects.new(nm, l); s.collection.objects.link(ob); ob.location = p
+        for i, q in enumerate(LAMPS): lamp('jyoti_b' if q[4] == 0 else 'jyoti_c', (q[0], q[1], q[2] + (q[3] * .55 if q[4] == 0 else .16)), .55 if q[4] == 0 else 5.5, (1, .47, .15) if q[4] == 0 else (1, .40, .10), .010 if q[4] == 0 else .07)
+        lamp('jyoti_c', (-.9, 8.4, 1.5), 7., (1, .50, .18), .05); lamp('jyoti_c', (2.9, 8.6, 1.7), 6., (1, .50, .18), .05); lamp('jyoti_c', (-3.45, 3.62, .30), 2.5, (1, .40, .10), .06)
+    else:
+        sun = (31, 206); world(rad(sun[0]), rad(sun[1]), .30, sun=6.2, sun_col=(1, .74, .46), sun_size=.7, dust=1.8, cloud=.35, ccol=(2.2, 1.9, 1.6), cdark=(.9, .88, .95)); EXPO = .35; SUN = (6.2, (1, .74, .46))
+    if name.startswith('aangan'): camera((.05, -2.6, 1.50), (-.05, 4.5, 1.50), lens=25, focus=5., f=5.); RX = 1400
+    else: camera((-1.35, .85, 1.28), (-3.0, 4.3, 1.08), lens=26, focus=3.6, f=5.); RX = 1450
 # ---- the sprigs, in sheets by distance so that what hides behind is lit too ----------------------------------------------
 cam = s.camera; bpy.context.view_layer.update(); cp = np.array(cam.location); fw = -np.array(cam.matrix_world.to_3x3())[:, 2]
 P, D, S, CH = van.spr; NL = 3; dep = (P - cp) @ fw; cut = np.quantile(dep, np.linspace(0, 1, NL + 1)); cut[-1] += 1; ly = np.clip(np.searchsorted(cut, dep, side='right') - 1, 0, NL - 1); rl = np.random.default_rng(5).uniform(-.5, .5, len(P)); IDX = {}
@@ -123,14 +135,18 @@ for i in range(NL):
         k = np.where((ly == i) & (CH == c))[0]
         if len(k): scatter(f'patte{i}_{c}', van.sprigs[c], P[k], D[k], S[k], roll=rl[k]); IDX[f'patte{i}_{c}'] = k
 s.view_settings.exposure = EXPO
+if mode == 'draft' and 'raat' in name:
+    for o in s.objects:
+        if o.type == 'LIGHT' and o.name.startswith('jyoti'): o.data.energy = o.data['w']
+    s.cycles.use_light_tree = True
 if mode == 'draft': render(f'/tmp/{name}.png', W, H, SPP, EXPO, bounces=5); sys.exit()
 
 # ---- export ----------------------------------------------------------------------------------------------------------------
 OUT = os.path.abspath(f'parat/{name}'); os.makedirs(OUT, exist_ok=True)
-LAY = {'plate': ['zameen'] + STAT, 'door': ['grove', 'grovewood', 'palm', 'palmwood'], 'ghaas': ['ghaas', 'sarkanda', 'pankh', 'sookhe', 'kamalpatte'], 'lakdi': ['tana', 'T0', 'T1', 'T2', 'T3'], **{f'patte{i}': [f'patte{i}_{c}' for c in range(9)] for i in range(NL)}}
+LAY = {'plate': ['zameen'] + STAT, **({'beech': ['beech'], 'aage': ['aage']} if 'aangan' in globals() else {}), 'door': ['grove', 'grovewood', 'palm', 'palmwood'], 'ghaas': ['ghaas', 'sarkanda', 'pankh', 'sookhe', 'kamalpatte'], 'lakdi': ['tana', 'T0', 'T1', 'T2', 'T3'], **{f'patte{i}': [f'patte{i}_{c}' for c in range(9)] for i in range(NL)}}
 def getm(o):
     me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data if o.modifiers and o.modifiers[0].type == 'BEVEL' else o.data; V = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', V); me.calc_loop_triangles(); F = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', F); return V.reshape(-1, 3), F.reshape(-1, 3)
-if not only:
+if not only or 'geo' in only:
     ex = {}; dg = bpy.context.evaluated_depsgraph_get(); I = {}; ch = set()
     for x in dg.object_instances:
         if x.is_instance and x.parent: pn = x.parent.original.name; on = x.instance_object.original.name; I.setdefault((pn, on), []).append([v for r in x.matrix_world[:3] for v in r]); ch.add(on)
@@ -141,7 +157,7 @@ if not only:
     for i in range(4): ex[f'T{i}P'], ex[f'T{i}R'] = van.T[i].astype(np.float32), van.R[i].astype(np.float32); ex[f'L{i}b'], ex[f'L{i}t'] = van.L[i]
     ex['Tk'] = np.array(van.k); ex['sprP'] = P
     for k, v in IDX.items(): ex['idx|' + k] = v
-    el, az = rad(sun[0]), rad(sun[1]); ex['cam'] = np.array(cam.matrix_world); ex['lens'] = np.array([cam.data.lens, cam.data.sensor_width]); ex['sun'] = np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el), *[SUN[0] * v / math.pi for v in SUN[1]]]); ex['water'] = np.array(META['water']); ex['wall'] = np.array(META.get('wall', 0.))
+    el, az = rad(sun[0]), rad(sun[1]); ex['cam'] = np.array(cam.matrix_world); ex['lens'] = np.array([cam.data.lens, cam.data.sensor_width]); ex['sun'] = np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el), *[SUN[0] * v / math.pi for v in SUN[1]]]); ex['lamps'] = LAMPS if 'LAMPS' in globals() else np.zeros((0, 6)); ex['water'] = np.array(META['water']); ex['wall'] = np.array(META.get('wall', 0.))
     xs = np.linspace(-30, 30, 1201); ys = np.linspace(-4, 26, 601); X, Y = np.meshgrid(xs, ys); ex['gr'] = gr(X, Y).astype(np.float32); ex['grb'] = np.array([-30, 30, -4, 26.]); np.savez(OUT + '/geo.npz', **ex); print({k: len(v) for k, v in I.items()})
 def setup(w, h, spp):
     r = s.render; c = s.cycles; r.engine = 'CYCLES'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 4; c.caustics_reflective = False; c.caustics_refractive = False; c.use_light_tree = False; r.use_persistent_data = True; r.resolution_x = w; r.resolution_y = h; r.resolution_percentage = 100; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
@@ -158,8 +174,22 @@ if name == 'baarish' and (not only or 'bijli' in only):                      # t
     e0 = bpy.data.objects['sun'].data.energy; b0 = bg.inputs[1].default_value; bpy.data.objects['sun'].data.energy = 0; bg.inputs[1].default_value = 0; bpy.data.objects['bijli'].data.energy = 9.; setup(W // 2, H // 2, max(8, SPP // 2))
     for ln, obs in LAY.items(): sheet(ln, obs, '_b')
     bpy.data.objects['sun'].data.energy = e0; bg.inputs[1].default_value = b0; bpy.data.objects['bijli'].data.energy = 0
+if name.endswith('raat'):                                                    # lamps alone, stove and rooms alone: hawa.py makes each flicker
+    e0 = bpy.data.objects['sun'].data.energy; b0 = bg.inputs[1].default_value; bpy.data.objects['sun'].data.energy = 0; bg.inputs[1].default_value = 0; J = [o.data for o in s.objects if o.type == 'LIGHT' and o.name.startswith('jyoti')]
+    for tg in ('_b', '_c'):
+        for l in J: l.energy = l['w'] if l.name.startswith('jyoti' + tg) else 0
+        setup(int(W * .6), int(H * .6), SPP); s.cycles.use_light_tree = True; s.cycles.adaptive_threshold = .02
+        for ln, obs in LAY.items():
+            if not only or tg in only or ln + tg in only: sheet(ln, obs, tg)
+    for l in J: l.energy = 0
+    bpy.data.objects['sun'].data.energy = e0; bg.inputs[1].default_value = b0
 if not only or 'probe' in only:                                              # how bright the sky is from every side, where Radha and the papers are
-    lamp = bpy.data.objects['sun']; lamp.data.energy = 0; setup(96, 96, 128); m = M('gola'); wm = m.out(m.n('BsdfDiffuse', {'Color': (1., 1., 1.)}).outputs[0]); q = cp + fw * 3.0; R = .1; th = np.linspace(0, np.pi, 40); b = lathe('gola', [(R * math.sin(t), -R * math.cos(t)) for t in th], wm, tuple(q), 60)
+    lamp = bpy.data.objects['sun']; lamp.data.energy = 0; setup(96, 96, 128); m = M('gola'); wm = m.out(m.n('BsdfDiffuse', {'Color': (1., 1., 1.)}).outputs[0]); q = cp + fw * 3.0 + (np.array(cam.matrix_world.to_3x3())[:, 0] * (RX - 960) / 1333 * 3.0 if 'RX' in globals() else 0); R = .1; th = np.linspace(0, np.pi, 40); b = lathe('gola', [(R * math.sin(t), -R * math.cos(t)) for t in th], wm, tuple(q), 60)
     for o in NOTMESH: o.visible_camera = False
     cd = bpy.data.cameras.new('pc'); cd.type = 'ORTHO'; cd.ortho_scale = 2 * R; co = bpy.data.objects.new('pc', cd); s.collection.objects.link(co); co.matrix_world = cam.matrix_world.copy(); co.location = q - fw * .4; cd.clip_start = .2; s.camera = co; s.render.film_transparent = False; s.render.filepath = OUT + '/probe.exr'; bpy.ops.render.render(write_still=True)
+    if name.endswith('raat'):
+        bg.inputs[1].default_value = 0; s.cycles.use_light_tree = True
+        for tg in ('_b', '_c'):
+            for l in J: l.energy = l['w'] if l.name.startswith('jyoti' + tg) else 0
+            s.render.filepath = OUT + f'/probe{tg}.exr'; bpy.ops.render.render(write_still=True)
 print('done', name, flush=True)

@@ -17,11 +17,14 @@ def sheet(n):
     if n not in _T:
         a = cont(exr(f'{D}/{n}.exr')[..., :4]); a = np.dstack([a, np.ones(a.shape[:2], f4)]) if a.shape[2] == 3 else a
         if a.shape[0] != H: a = cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC); a[..., 3] = np.clip(a[..., 3], 0, 1); a = np.maximum(a, 0)
+        if LAU and n.endswith('_c'): a[..., :3] *= 1 / (1 + (a[..., :3].max(-1, keepdims=True) / .13) ** 1.5) ** (1 / 1.5)      # clay beside the fire keeps its colour instead of burning white
         _T[n] = cont(a)
     return _T[n]
 HAI = [l for l in ('door',) if os.path.exists(f'{D}/{l}.exr')]
-LAYERS = ['plate', *HAI, 'ghaas', 'lakdi', 'patte0', 'patte1', 'patte2']; LOF = dict(zameen='plate', deewar='plate', khamba='plate', takhta='plate', pahaad='plate', grovewood='door', palm='door', palmwood='door', tana='lakdi', T0='lakdi', T1='lakdi', T2='lakdi', T3='lakdi', ghaas='ghaas', sarkanda='ghaas', pankh='ghaas', sookhe='ghaas', kamalpatte='ghaas', grove='door')
-FL = os.path.exists(D + '/plate_b.exr')                                       # lightning-lit twins of the sheets
+HAI += [l for l in ('beech', 'aage') if os.path.exists(f'{D}/{l}.exr')]
+LAYERS = ['plate', *HAI, 'ghaas', 'lakdi', 'patte0', 'patte1', 'patte2']; LOF = dict(zameen='plate', deewar='plate', khamba='plate', takhta='plate', pahaad='plate', grovewood='door', palm='door', palmwood='door', tana='lakdi', T0='lakdi', T1='lakdi', T2='lakdi', T3='lakdi', ghaas='ghaas', sarkanda='ghaas', pankh='ghaas', sookhe='ghaas', kamalpatte='ghaas', grove='door', saman='plate', beech='beech', aage='aage')
+TAGS = [t for t in ('_b', '_c') if os.path.exists(f'{D}/plate{t}.exr')]; LAU = Q.get('lau')      # LAU: _b is clay lamps, _c is the stove fire and the rooms
+FL = bool(TAGS) and not LAU                                       # lightning-lit twins of the sheets
 MV, MF, IM, INST, MESH = {}, {}, {}, [], []
 for k in G:
     if k.startswith('mesh|'): (MV if k.endswith('V') else MF)[k.split('|')[1]] = cont(G[k], f4 if k.endswith('V') else np.int32)
@@ -33,6 +36,25 @@ for n in MV:
     if n not in kids and base(n) in LOF: MESH.append((LOF[base(n)], n))
 if Q.get('chhaant'):                                                            # bare twigs that hang below the crown are pruned
     for n in ('T1', 'T2', 'T3'): z_ = MV[n][:, 2]; MF[n] = cont(MF[n][(z_[MF[n]] > Q['chhaant']).any(1)], np.int32)
+def baareek(V, F, px=12.):
+    """Split big flat faces until every edge is a few pixels long at the rest camera, so a wall keeps its texture right up to what stands before it.
+    Shared edges get the same answer from both sides, so no cracks."""
+    V = V.astype(np.float64)
+    for _ in range(12):
+        E = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1).reshape(-1, 2), 1); U, inv = np.unique(E, axis=0, return_inverse=True); inv = inv.reshape(-1, 3); A, B = V[U[:, 0]], V[U[:, 1]]; L = np.linalg.norm(A - B, axis=1); d = np.minimum(np.minimum((A - P0) @ -R0[2], (B - P0) @ -R0[2]), ((A + B) / 2 - P0) @ -R0[2]); far = np.maximum((A - P0) @ -R0[2], (B - P0) @ -R0[2]); lim = np.where(far < .2, 3., np.maximum(px * np.maximum(d, 1.) / FX, .004))
+        xa, xb, ya, yb = ((Q_ - P0) @ R0[k] for k in (0, 1) for Q_ in (A, B)); za, zb = ((Q_ - P0) @ -R0[2] + .4 for Q_ in (A, B)); ex, ey = .80, .48; off = ((xa > ex * za) & (xb > ex * zb)) | ((xa < -ex * za) & (xb < -ex * zb)) | ((ya > ey * za) & (yb > ey * zb)) | ((ya < -ey * za) & (yb < -ey * zb)); lim = np.where(off, np.maximum(lim, .6), lim); m = L > lim
+        if not m.any(): break
+        nid = np.full(len(U), -1); nid[m] = len(V) + np.arange(m.sum()); V = np.concatenate([V, (A[m] + B[m]) / 2]); q = nid[inv]; n = (q >= 0).sum(1); out = [F[n == 0]]
+        f, e = F[n == 3], q[n == 3]; out += [np.c_[f[:, 0], e[:, 0], e[:, 2]], np.c_[e[:, 0], f[:, 1], e[:, 1]], np.c_[e[:, 2], e[:, 1], f[:, 2]], np.c_[e[:, 0], e[:, 1], e[:, 2]]]
+        for k in range(3):
+            r = [(k + j) % 3 for j in range(3)]; s1 = (n == 1) & (q[:, k] >= 0); f, e = F[s1][:, r], q[s1][:, k]; out += [np.c_[f[:, 0], e, f[:, 2]], np.c_[e, f[:, 1], f[:, 2]]]
+            s2 = (n == 2) & (q[:, k] < 0); f, e = F[s2][:, r], q[s2][:, r]; out += [np.c_[f[:, 0], f[:, 1], e[:, 1]], np.c_[f[:, 0], e[:, 1], e[:, 2]], np.c_[e[:, 2], e[:, 1], f[:, 2]]]
+        F = np.concatenate(out)
+    return cont(V), cont(F, np.int32)
+if LAU:
+    for n in [n for _, n in MESH if base(n) in ('saman', 'beech', 'aage', 'zameen')]:
+        V, F0 = MV[n], MF[n]; dp = (V - P0) @ -R0[2]; keep = (dp[F0] > .15).any(1); MV[n], MF[n] = baareek(V, F0[keep]) if keep.any() else (V, F0)
+    if __name__ == '__main__' and sys.argv[2] == 'prep': print('faces', sum(len(MF[n]) for _, n in MESH))
 def inst(kd, nt, n1, c, M_, D7, t, seed, pc, pv, clip, tol=.06): C.draw_inst(kd, nt, n1, len(MV[c]), p_(MV[c]), len(MF[c]), p_(MF[c]), len(M_), p_(M_), p_(D7), F_(t), seed, p_(pc), p_(pv), clip, F_(tol))
 def mesh(n, Vn, col, vis, clip, tol=.04): C.draw_mesh(len(Vn), p_(MV[n]), p_(Vn), len(MF[n]), p_(MF[n]), p_(col), p_(vis), clip, F_(0.), F_(tol))
 
@@ -40,7 +62,7 @@ def prep():
     """Which leaf, twig or blade can be seen in its sheet, and a colour (from its nearest visible neighbours) for those that cannot."""
     from scipy.spatial import cKDTree
     cam(0); cam(1); z = np.empty((H, W), f4); out = {}; rng = np.random.default_rng(2)
-    for tag in ('', '_b') if FL else ('',):
+    for tag in ('', *TAGS):
         for ly in LAYERS:
             tx = sheet(ly + tag); C.set_tex(p_(tx), W, H); z[:] = 1e9; far = ly == 'door'
             for md in (0, 1):

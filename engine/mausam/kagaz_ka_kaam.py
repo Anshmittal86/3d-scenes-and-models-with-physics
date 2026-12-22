@@ -67,6 +67,26 @@ class Kaam:
         for sg in (-1, 1): R = (0, sg * .042, .055); m = (0, sg * .030, .0); T += [(E[0], Kp[0], R), (Kp[0], (0, sg * .022, .004), R), ((0, sg * .022, .004), Kp[1], R), (Kp[1], E[1], R)]
         for sg in (-1, 1): T += [((-.075, sg * .003, .040), (.075, sg * .003, .040), (0, sg * .003, .112))]
         V = np.array(T, float).reshape(-1, 3) * 1.75; s.nV = V; s.nF = np.arange(len(V)).reshape(-1, 3).astype(np.int32); s.nUV = np.stack([.5 + V[:, 0] * 1.7 + .25 * (V[:, 1] > 0), .15 + V[:, 2] * 2.4 + .3 * (V[:, 1] > 0)], -1).astype(f4) % 1.; s.nT = texture(('p', 'akhbar', .15, 61, None, 0.)); s.boat = np.load(s.D + '/naav.npy'); s.centre = (0, 2.4, .1); s.half = 1.5; s.sunk = 1.
+    def toran(s, w, A, B, sag, n, wd=.15, ht=.17, gap=1):
+        """Little paper flags under the eave, as put up for a festival."""
+        cols = ['#f39a1c', '#c8102e', '#f7c531', '#2f8f4e', '#e8467c']; R, P = dori(w, A, B, sag, n); s.rope.append((w, R)); st = np.linalg.norm(P[1] - P[0]); m = max(2, int(round(wd / st))); d = nrm_(np.asarray(B, float) - np.asarray(A)); k = 0
+        for j in range(1, n - m, m + gap):
+            I = w.grid(('k', pataka(cols[k % 5], 0 if k % 2 else 1, k), f'tr{k % 10}'), P[j] - [0, 0, .003], d, (0, 0, -1), wd, ht, 6, 7, gsm=30, B=1.4e-5, trans=.5, gloss=.02, curl=.5, wr=.0006, por=.3, tag='toran'); k += 1
+            for u in (0, 3, 6): i = int(I[0, u]); q = int(np.argmin(np.linalg.norm(P - (P[j] + d * wd * u / 6), axis=1))); w.tie(i, R[q], .005, 0, 1e-7)
+    def aangan(s, gust, saree=True):
+        w = World(gust(.7), (1, .1), seed=5, trav=.45, drag=.35)
+        for A, B in (((-5.02, 4.44, 2.35), (-2.62, 4.44, 2.36)), ((-2.62, 4.44, 2.36), (1.35, 4.44, 2.36)), ((1.35, 4.44, 2.36), (4.35, 4.44, 2.35))): L = B[0] - A[0]; s.toran(w, A, B, .07 * L ** .5, int(L / .05))
+        if saree:                                                            # a washed saree folded over a rope on the right
+            sys.path.append(os.path.dirname(os.path.abspath(__file__)) + '/../kapda'); from bunai import KAPDE; K = KAPDE['saree'](); ph = K.phys; A, B = np.array([1.42, 4.86, 2.10]), np.array([5.55, 3.1, 2.02]); R, P = dori(w, A, B, .10, 90); s.rope.append((w, R)); d = nrm_(B - A); Lr = np.linalg.norm(B - A); u0 = 1.75; nx, ny = 72, 32; side = np.array([-d[1], d[0], 0.])
+            def shape(U, V, X): c = A + d * (u0 + U[..., None] * K.w); z = np.interp(u0 + U * K.w, np.linspace(0, Lr, 90), P[:, 2]); q = c + side * np.where(V <= .5, .007, -.007)[..., None]; q[..., 2] = z - .004 - np.abs(V - .5) * K.h; return q
+            I = w.grid(('k', (K.front, K.back), 'saree'), tuple(A + d * u0), tuple(d), (0, 0, -1), K.w, K.h, nx, ny, shape=shape, gsm=ph['gsm'], B=ph['B'], cs=ph['cs'], csh=ph['csh'], por=ph['por'], trans=ph['trans'], gloss=ph['gloss'], wr=ph['wr'], yield_=95., off=.0015, tag='saree')
+            for i in range(nx + 1): c = A + d * (u0 + K.w * i / nx); j = int(np.argmin(np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]))); w.tie(int(I[ny // 2, i]), R[j], float(np.hypot(np.hypot(P[j, 0] - c[0], P[j, 1] - c[1]), .004)), 0, 1e-6)
+            w.apart(I[:ny // 2].ravel(), I[::-1][:ny // 2].ravel(), .010)
+        w.run(8.1, warm=1.2, log=False, sweeps=7); s.W = [(w, np.zeros(3))]; s.centre = (0, 4.2, 1.8); s.half = 6.; s.sunk = .8
+    def k_aangan_subah(s, g): s.aangan(g)
+    def k_aangan_raat(s, g): s.aangan(g)
+    def k_chulha_subah(s, g): s.aangan(g, False)
+    def k_chulha_raat(s, g): s.aangan(g, False)
     def items(s, f):
         """(V, N, UV, F, front mip, back mip, translucency, gloss, over) of everything made of paper, rope or pole at frame f."""
         o = []; F = s.F

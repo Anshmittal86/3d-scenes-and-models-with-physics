@@ -1,0 +1,3 @@
+# four courtyard shots of 8 s, 0.6 s dissolves, sound -> $1
+X=""; for n in aangan_subah chulha_subah aangan_raat chulha_raat; do X="$X -framerate 30 -i parat/$n/fr/%04d.jpg"; done
+ffmpeg -v error -y $X -i awaaz_aangan.wav -filter_complex "[0][1]xfade=duration=0.6:offset=7.4[a];[a][2]xfade=duration=0.6:offset=14.8[b];[b][3]xfade=duration=0.6:offset=22.2[c];[c]fade=t=in:d=0.5,fade=t=out:st=29.3:d=0.9,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]" -map "[v]" -map 4:a -c:v libx264 -crf 20 -preset medium -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -shortest -movflags +faststart $1

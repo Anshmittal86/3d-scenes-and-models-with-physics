@@ -10,6 +10,7 @@ baat par yahi library use karni hai.
 
 | Folder | Kya hai | Guide |
 |---|---|---|
+| `engine/mausam/` (aangan) | gaon ka aangan: ek hi ghar, subah aur raat, do camera; ek-ek karke jalte diye, chulhe ki aag, dhuaan, jugnu | `references/aangan.md` |
 | `engine/mausam/` | paanch mausam asli 3D pedon ke saath: dhoop (gulmohar), aandhi (khajoor, neem), baarish (kadamb), kohra (baans), barf (deodar); Radha par scene ki asli roshni; har scene mein kaagaz | `references/mausam.md` |
 | `engine/bargad/` | asli jaise 3D bargad, paanch scene, hawa aur paani ki physics (Blender Cycles + C) | `references/bargad.md`, `references/bargad-physics.md` |
 | `engine/kaagaz/` | poster, naukri board, akhbaar, hoarding, notice: chhapai code se, hawa mein chipke/aadhe chipke/pin/fatna/sadak par | `references/kaagaz.md` |
